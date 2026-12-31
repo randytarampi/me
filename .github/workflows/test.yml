@@ -220,7 +220,7 @@ jobs:
       - name: Setup dependencies on build runner
         run: |
           sudo apt-get update
-          sudo apt-get install language-pack-ja japan* fonts-wqy-microhei
+          sudo apt-get install --yes language-pack-ja 'japan*' fonts-wqy-microhei
 
       # @NOTE-RT: Rerun `install` to make sure we've got our dependencies
       - name: Cache Yarn
