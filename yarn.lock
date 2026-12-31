@@ -19016,7 +19016,7 @@ __metadata:
     lint-staged: "npm:^17.0.8"
     lodash: "npm:^4.18.1"
     mini-css-extract-plugin: "npm:^2.10.2"
-    npm-check-updates: "npm:^22.2.9"
+    npm-check-updates: "npm:^23.1.0"
     nx: "npm:^23.2.0"
     nyc: "npm:^18.0.0"
     postcss: "npm:^8.5.16"
@@ -19990,13 +19990,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"npm-check-updates@npm:^22.2.9":
-  version: 22.2.9
-  resolution: "npm-check-updates@npm:22.2.9"
+"npm-check-updates@npm:^23.1.0":
+  version: 23.1.0
+  resolution: "npm-check-updates@npm:23.1.0"
   bin:
     ncu: build/cli.js
     npm-check-updates: build/cli.js
-  checksum: 10c0/eab83aa114680c512b981bb70251d0d751d9cd49155438a060644d3361b7f64cecac585a033aa1844fef8c20a8a182d4f777adc9d081da30b2c6affd2a2c8670
+  checksum: 10c0/154233b979ad6d570c6dff3af86e3cb4e7b71aff763c4d50be1c1d5aaa08c87a45e10b84ec637c756b0937d08ff2a713f961979c90ae0263c2e3e449945f23cb
   languageName: node
   linkType: hard
 
