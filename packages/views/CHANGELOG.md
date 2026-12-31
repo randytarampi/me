@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.1.0](https://github.com/randytarampi/me/compare/v8.0.0...v8.1.0) (2026-12-31)
+
+### Bug Fixes
+
+* **build:** let library build scripts inherit the caller's env instead ([ce0886f](https://github.com/randytarampi/me/commit/ce0886f570b8a347a60388d1f74faa60d7263a61))
+* declare the build binaries each package actually invokes ([7e2bb8d](https://github.com/randytarampi/me/commit/7e2bb8d4d4a15f9a77545352c9976adddfda9c17))
+* delete 26 zombie .snyk files and gate release on CI success. No publishing without testing. 🧪 ([67b89a7](https://github.com/randytarampi/me/commit/67b89a7a8a17c07da9329db6f34490b04ec5cbed))
+* separate preuninstall from clean, use lerna run clean in clean.sh ([6daa335](https://github.com/randytarampi/me/commit/6daa335800dd46fe8968f7154b637a30d0e15046))
+* **test:** point nyc at babel.register.cjs ([71f13a2](https://github.com/randytarampi/me/commit/71f13a2170dffa6fe9f3a293640558a096ce2480))
+* **test:** report coverage instead of gating on a threshold nobody set ([21f2ded](https://github.com/randytarampi/me/commit/21f2ded6ba89275b5ee06d5197a7482fb3a9153d))
+* **test:** stop nyc re-registering Babel in every child process ([4be8bf7](https://github.com/randytarampi/me/commit/4be8bf75c69c3fd5e43378f738a16601c91fb44f))
+* **views:** declare FA5 CDN link after inline bundle in printable layout ([0b56d2c](https://github.com/randytarampi/me/commit/0b56d2cd1fea8adda1fd2eeebbac33d8fa64ea73))
+* **views:** import config's real ESM entry point directly ([cf59278](https://github.com/randytarampi/me/commit/cf592784ed8774b2c67d5ccc71512d1973e16f93))
+* **views:** set NODE_CONFIG_DIR before requiring config ([91185e3](https://github.com/randytarampi/me/commit/91185e3ed5b77d9808160b1d3e46d3b49f01edab))
+* **workspaces:** run prepack/kill:server scripts through a real shell ([2324112](https://github.com/randytarampi/me/commit/232411257ae6702f4f5a2ff6692df2dd1b95e29f))
+
+### Features
+
+* **css,views:** standardize on Font Awesome 7 with self-hosted fonts ([d4a149b](https://github.com/randytarampi/me/commit/d4a149b7f433296dd22974201b7dbf0d0e90c8e4))
+* gate tracking scripts to production only ([3c0a133](https://github.com/randytarampi/me/commit/3c0a13310f8dbea87d27a81814c3488f18afbd0f))
+
+
 # [8.0.0](https://github.com/randytarampi/me/compare/v7.0.1...v8.0.0) (2026-06-28)
 
 

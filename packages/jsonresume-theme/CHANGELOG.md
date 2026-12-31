@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.1.0](https://github.com/randytarampi/me/compare/v8.0.0...v8.1.0) (2026-12-31)
+
+### Bug Fixes
+
+* **babel:** shim bare require() calls for the standalone ESM build ([d5890d0](https://github.com/randytarampi/me/commit/d5890d0e99d8a9c99c9d722d89e3509ba240bec8))
+* **browser-logger:** replace pino.multistream with browser-compatible stream combiner ([b156b4a](https://github.com/randytarampi/me/commit/b156b4a079bebb6799a1dfa85d3161ffc58678aa))
+* **build:** let library build scripts inherit the caller's env instead ([ce0886f](https://github.com/randytarampi/me/commit/ce0886f570b8a347a60388d1f74faa60d7263a61))
+* **data:** remove stale Instagram/Twitter/Facebook references from resume and letter data ([f6c8cce](https://github.com/randytarampi/me/commit/f6c8cce05a932211fad62de0bde2b9db60813ccd))
+* declare the build binaries each package actually invokes ([7e2bb8d](https://github.com/randytarampi/me/commit/7e2bb8d4d4a15f9a77545352c9976adddfda9c17))
+* delete 26 zombie .snyk files and gate release on CI success. No publishing without testing. 🧪 ([67b89a7](https://github.com/randytarampi/me/commit/67b89a7a8a17c07da9329db6f34490b04ec5cbed))
+* **jsonresume-theme:** drop raf/polyfill from node SSR bundle ([15dc45f](https://github.com/randytarampi/me/commit/15dc45f594c4ac864c507baae5ff5ac0215ab526))
+* **jsonresume-theme:** find resume.json without a built entry point ([4f8051d](https://github.com/randytarampi/me/commit/4f8051db57d96270aa1f38b1035458f1a15e1f36))
+* **jsonresume-theme:** fix publish bundle externals and export bugs ([002dbc1](https://github.com/randytarampi/me/commit/002dbc14bc7d7ab6e3f4276bc7b9f2ee605b4afb))
+* separate preuninstall from clean, use lerna run clean in clean.sh ([6daa335](https://github.com/randytarampi/me/commit/6daa335800dd46fe8968f7154b637a30d0e15046))
+* **workspaces:** run prepack/kill:server scripts through a real shell ([2324112](https://github.com/randytarampi/me/commit/232411257ae6702f4f5a2ff6692df2dd1b95e29f))
+
+### Features
+
+* add resume-cli schema validation to jsonresume-theme ([7f042d0](https://github.com/randytarampi/me/commit/7f042d0f47d6d3fe99acfafc7a880eff769b288b))
+
+
 # [8.0.0](https://github.com/randytarampi/me/compare/v7.0.1...v8.0.0) (2026-06-28)
 
 

@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.1.0](https://github.com/randytarampi/me/compare/v8.0.0...v8.1.0) (2026-12-31)
+
+### Bug Fixes
+
+* **browser-logger:** replace pino.multistream with browser-compatible stream combiner ([b156b4a](https://github.com/randytarampi/me/commit/b156b4a079bebb6799a1dfa85d3161ffc58678aa))
+* **build:** select per-stage web assets in www, resume and letter builds ([4e3d673](https://github.com/randytarampi/me/commit/4e3d673b67a5afb3e549eee391e957a63f9fa58f))
+* **data:** remove stale Instagram/Twitter/Facebook references from resume and letter data ([f6c8cce](https://github.com/randytarampi/me/commit/f6c8cce05a932211fad62de0bde2b9db60813ccd))
+* declare the build binaries each package actually invokes ([7e2bb8d](https://github.com/randytarampi/me/commit/7e2bb8d4d4a15f9a77545352c9976adddfda9c17))
+* **deps:** yarn patch react-materialize function-component defaultProps for React 19 ([c77b35f](https://github.com/randytarampi/me/commit/c77b35fab5fcd045402f87f638fff0d2d1ee0096))
+* **jsx,letter,www:** restore wrapper-level defaultProps on connected containers ([d3e044f](https://github.com/randytarampi/me/commit/d3e044fe9910ad3859999e8b9d8d67b13c7b7c78))
+* **letter:** unwrap CJS interop for schema-dot-org-json-ld-components ([d69c53b](https://github.com/randytarampi/me/commit/d69c53bac4737cd7498df20431db7fa9641aecc9)), closes [#945](https://github.com/randytarampi/me/issues/945)
+* resolve broken relative paths after package relocation ([68b8764](https://github.com/randytarampi/me/commit/68b8764a438db89949dd460431bd7ec927c9d76f))
+* **resume,letter:** restore defaultProps semantics as destructure defaults for React 19 ([4f886f1](https://github.com/randytarampi/me/commit/4f886f1e1dfdae281ef69ea2c678285eea6e7d57))
+* separate preuninstall from clean, use lerna run clean in clean.sh ([6daa335](https://github.com/randytarampi/me/commit/6daa335800dd46fe8968f7154b637a30d0e15046))
+* **test:** correct nyc require depth for relocated workspaces ([0369a62](https://github.com/randytarampi/me/commit/0369a6276e39e29708e31a6631a098b4d4774e81))
+* **test:** point nyc at babel.register.cjs ([71f13a2](https://github.com/randytarampi/me/commit/71f13a2170dffa6fe9f3a293640558a096ce2480))
+* **test:** report coverage instead of gating on a threshold nobody set ([21f2ded](https://github.com/randytarampi/me/commit/21f2ded6ba89275b5ee06d5197a7482fb3a9153d))
+* **test:** stop nyc re-registering Babel in every child process ([4be8bf7](https://github.com/randytarampi/me/commit/4be8bf75c69c3fd5e43378f738a16601c91fb44f))
+* **workspaces:** run prepack/kill:server scripts through a real shell ([2324112](https://github.com/randytarampi/me/commit/232411257ae6702f4f5a2ff6692df2dd1b95e29f))
+
+### Features
+
+* **css,views:** standardize on Font Awesome 7 with self-hosted fonts ([d4a149b](https://github.com/randytarampi/me/commit/d4a149b7f433296dd22974201b7dbf0d0e90c8e4))
+
+
 # [8.0.0](https://github.com/randytarampi/me/compare/v7.0.1...v8.0.0) (2026-06-28)
 
 

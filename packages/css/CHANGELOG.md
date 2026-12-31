@@ -3,6 +3,35 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.1.0](https://github.com/randytarampi/me/compare/v8.0.0...v8.1.0) (2026-12-31)
+
+### Bug Fixes
+
+* **build:** let library build scripts inherit the caller's env instead ([ce0886f](https://github.com/randytarampi/me/commit/ce0886f570b8a347a60388d1f74faa60d7263a61))
+* **css:** make card text blocks hug their content ([67f919a](https://github.com/randytarampi/me/commit/67f919ad34274732907261d4de6b81b24553d34a))
+* **css:** make white-on-black card text treatment unconditional ([eda8638](https://github.com/randytarampi/me/commit/eda8638093d801ab467a586ce28985ebc6b39892))
+* **css:** render Tumblr post bodies as deliberate white-on-black panels ([9d305c3](https://github.com/randytarampi/me/commit/9d305c307ffe1e7c0408fa8715e3ea6de3289218))
+* **css:** stop showOnA4/showOnLetter content from bleeding onto Legal PDFs ([9ec6605](https://github.com/randytarampi/me/commit/9ec6605a1248d92db403c7f247dc9cc1616fdefb))
+* delete 26 zombie .snyk files and gate release on CI success. No publishing without testing. 🧪 ([67b89a7](https://github.com/randytarampi/me/commit/67b89a7a8a17c07da9329db6f34490b04ec5cbed))
+* **jsx:** keep the loading indicator up until map tiles paint ([36d527d](https://github.com/randytarampi/me/commit/36d527d59b1e2f12b46ecf992b44e3ea2dc44958))
+* **jsx:** restore frameless map post cards ([0e92630](https://github.com/randytarampi/me/commit/0e92630099f4a02337e03bf4f2b5fa3d10232f3b))
+* **jsx:** restore viewport-sized map cards ([cc5fefc](https://github.com/randytarampi/me/commit/cc5fefc456538a3c1c4bcf5f5ef5a9c7820dbb44))
+* **jsx:** show the standard project spinner while the map loads ([4890c48](https://github.com/randytarampi/me/commit/4890c489ed056763bc6bfa41938b515da5bb3228))
+* **jsx:** steady native map cards ([dafd637](https://github.com/randytarampi/me/commit/dafd63762f1bfc07f22e8d973d2ea61947c7d317))
+* **resume,css:** restore cumulative show-on-* semantics and reference-matching print layout ([64227b1](https://github.com/randytarampi/me/commit/64227b152ff901c3a9aa46538d1f271ccbfbdb56))
+* **resume,css:** single-page printables with legible, centred footer ([6f7c40e](https://github.com/randytarampi/me/commit/6f7c40e958525c411f69eaf554dc7b2791f76fbd))
+* separate preuninstall from clean, use lerna run clean in clean.sh ([6daa335](https://github.com/randytarampi/me/commit/6daa335800dd46fe8968f7154b637a30d0e15046))
+* **workspaces:** run prepack/kill:server scripts through a real shell ([2324112](https://github.com/randytarampi/me/commit/232411257ae6702f4f5a2ff6692df2dd1b95e29f))
+
+### Features
+
+* **css,views:** standardize on Font Awesome 7 with self-hosted fonts ([d4a149b](https://github.com/randytarampi/me/commit/d4a149b7f433296dd22974201b7dbf0d0e90c8e4))
+
+### Reverts
+
+* Revert "fix(resume,css): single-page printables with legible, centred footer" ([6705c14](https://github.com/randytarampi/me/commit/6705c14af5a53c25ee7d0ff9398a2a7d4307fb67))
+
+
 # [8.0.0](https://github.com/randytarampi/me/compare/v7.0.1...v8.0.0) (2026-06-28)
 
 

@@ -3,6 +3,81 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.1.0](https://github.com/randytarampi/me/compare/v8.0.0...v8.1.0) (2026-12-31)
+
+### Bug Fixes
+
+* chunk DynamoDB batch writes to respect 25-item limit ([b6795a0](https://github.com/randytarampi/me/commit/b6795a0458e85559084562275d4d9478ba249b82)), closes [DynamooseModel#createRecords](https://github.com/DynamooseModel/issues/createRecords)
+* declare the build binaries each package actually invokes ([7e2bb8d](https://github.com/randytarampi/me/commit/7e2bb8d4d4a15f9a77545352c9976adddfda9c17))
+* **jsx:** steady native map cards ([dafd637](https://github.com/randytarampi/me/commit/dafd63762f1bfc07f22e8d973d2ea61947c7d317))
+* **posts:** hydrate V5 feed records ([94cda8b](https://github.com/randytarampi/me/commit/94cda8bd2a368d4dde7631d7207b601ad87dab38))
+* **posts:** normalize date cursors and fetched metadata ([3c6a42b](https://github.com/randytarampi/me/commit/3c6a42b00a5e48b61221ac0033d42b99b4651806))
+* **posts:** reject unsupported V5 queries ([73c55fb](https://github.com/randytarampi/me/commit/73c55fbb7318a587354ac9656b46ba2d6c578751))
+* **posts:** restore date-published blog pagination ([4080bc1](https://github.com/randytarampi/me/commit/4080bc16623a1a71fa23636177a20e54f9da5674))
+* separate preuninstall from clean, use lerna run clean in clean.sh ([6daa335](https://github.com/randytarampi/me/commit/6daa335800dd46fe8968f7154b637a30d0e15046))
+* **service:** address serverless file variables against the resolved value ([34c0b37](https://github.com/randytarampi/me/commit/34c0b378c78476d9e2a95941b6e7e4eebb981084))
+* **service:** convert Lambda handlers to async, dropping callback-based signatures ([027567d](https://github.com/randytarampi/me/commit/027567d9905aafb8379e9e76490fd4dfbe8e33b7))
+* **service:** correct per-type fetched-post metadata direction in V4 envelope ([914d781](https://github.com/randytarampi/me/commit/914d78196a5777492d8632bc2ac0db1edddc0433))
+* **service:** default the unconfigured new-source identifiers to empty ([69c0226](https://github.com/randytarampi/me/commit/69c0226777e9cba7f5b3c3999ee6001e6ad6e8c7))
+* **service:** derive combined-route fetched metadata from the returned page ([0b92131](https://github.com/randytarampi/me/commit/0b921312cf5092bf43f209e119f858231a449375))
+* **service:** emit on-demand billing in the dynamoose cfn template ([0edc4e2](https://github.com/randytarampi/me/commit/0edc4e25fb4d10bf45f92b50d269faeb61a80a28))
+* **service:** fill ordered post pages after validation ([73e0c8d](https://github.com/randytarampi/me/commit/73e0c8d6f122edc11bf57d594a37031a231afbbc))
+* **service:** filter out photos whose individual Unsplash fetch fails ([7d0dee8](https://github.com/randytarampi/me/commit/7d0dee8ba44f5f962ac028bc2b70e26b07a92ea4))
+* **service:** give combined Photo/Gallery routes one combined-category cursor ([ff05437](https://github.com/randytarampi/me/commit/ff05437f38ba8abaee4265a1191379ec1be16065))
+* **service:** hide configured post sources ([43aeb64](https://github.com/randytarampi/me/commit/43aeb64c075eb16a265c1d3de42c92a937f6a468))
+* **service:** impose deterministic V5 LSI ordering ([f36b185](https://github.com/randytarampi/me/commit/f36b1857cdb81781604c4a63f669dbcce5511542))
+* **service:** isolate a single corrupted S3 object instead of discarding the whole batch ([8fc1040](https://github.com/randytarampi/me/commit/8fc1040a583c44e4ab1f814b2f948098484457d3))
+* **service:** keep deployed Lambdas on their stage DynamoDB ([2db3c87](https://github.com/randytarampi/me/commit/2db3c87d012b9fe9e77d6c9729c74648c5e100c1))
+* **service:** keep the sentry lambda sdk external to the esbuild bundle ([2bbc1a0](https://github.com/randytarampi/me/commit/2bbc1a0c884b437b70fcff61e28380e27ca4452e))
+* **service:** Keep the terminal V5 record when DynamoDB returns no last key. The extra perPage+1th item was being sliced off before hasMore could be set, silently losing posts. ([e638b11](https://github.com/randytarampi/me/commit/e638b1173e5a84efe0f59bcfa7b68eca506b0400))
+* **service:** normalize V5 DynamoDB cursors ([3fca8dc](https://github.com/randytarampi/me/commit/3fca8dce60b36a1aaf7a8ccabdeb4441569d90ff))
+* **service:** omit empty tags instead of writing an empty Set ([12445d0](https://github.com/randytarampi/me/commit/12445d07cd41f998898958db46e99d19cb047ee4))
+* **service:** point the dev ACM certificate at the ARN actually issued ([c462d2e](https://github.com/randytarampi/me/commit/c462d2eb1967994546007dc6870a2c5ebc3d1bbc))
+* **service:** preserve raw payloads through dynamoose union decode ([0672e2f](https://github.com/randytarampi/me/commit/0672e2f2e8502e615e4ff25131a7dc9dc40393d3))
+* **service:** reconcile post totals with validated rows ([6ae16c1](https://github.com/randytarampi/me/commit/6ae16c1d821abdf29cc079513857444af9196e23))
+* **service:** rename the esbuild banner createRequire binding ([839141f](https://github.com/randytarampi/me/commit/839141fd46a6658368a60fad8ba789898235f36b))
+* **service:** resolve DynamoDB table names from configuration, not `process.env` ([7f29ca0](https://github.com/randytarampi/me/commit/7f29ca0b6efc4d3ba3415ce11cca658f10a49faa))
+* **service:** restore `resources` as a top-level serverless.yml section ([2f810e6](https://github.com/randytarampi/me/commit/2f810e6ec0e94cb60719ae622a67b147fca70599))
+* **service:** restore require() in ESM Lambda bundles for CJS AWS SDK deps ([03bd9c8](https://github.com/randytarampi/me/commit/03bd9c8926e0a15cf8e162ca0060e399b6f50aec)), closes [evanw/esbuild#1921](https://github.com/evanw/esbuild/issues/1921) [serverless/serverless#13033](https://github.com/serverless/serverless/issues/13033)
+* **service:** restore typed feed and bounded totals ([7f02c18](https://github.com/randytarampi/me/commit/7f02c184bdabbf24ba9bd207c884a7f58cacf812))
+* **service:** restore V4 envelope fetched-post metadata semantics ([8e50698](https://github.com/randytarampi/me/commit/8e50698bbc9e82b5e36e26c8bad52cf7eb475f55))
+* **service:** run the deploy script through a real shell ([73110b0](https://github.com/randytarampi/me/commit/73110b046e565f88e463ae766acb137bc9b61bcb))
+* **service:** sanitize `raw` before writing so nested Dates don't break DynamoDB marshalling ([b7302e2](https://github.com/randytarampi/me/commit/b7302e2ad55caa3dd35f5eae61e3e438dbdd0827))
+* **service:** skip corrupted s3 objects instead of failing the cache run ([3987367](https://github.com/randytarampi/me/commit/3987367de735cdc628c89c3da8180b4bcf3afc13))
+* **service:** state the custom domain's endpoint type explicitly ([dce4e68](https://github.com/randytarampi/me/commit/dce4e68a819e2ce269ff597dd29fce3268268969))
+* **service:** stop a fire-and-forget cache write from ever crashing the whole process ([02514f4](https://github.com/randytarampi/me/commit/02514f46dbc67b46fcdb517766dd15e40d75be06)), closes [docs/CONVENTIONS.md#error-handling](https://github.com/docs/CONVENTIONS.md/issues/error-handling)
+* **service:** stop dynamoose from silently emptying the raw field on write ([105fc40](https://github.com/randytarampi/me/commit/105fc405ae077022086b86f6d93ac5fb9442ecba))
+* **service:** stream V5 feed from visible posts ([9fbc53a](https://github.com/randytarampi/me/commit/9fbc53ae6aea84ed02d89a0179c83c1bcb0448e1))
+* **service:** tolerate legacy string raw payloads when reading from dynamoose ([a945b0c](https://github.com/randytarampi/me/commit/a945b0c6693513b22071235a88a045fd06f9bbb7))
+* **service:** treat a swallowed cache read failure as an empty result, not a crash ([d95dc16](https://github.com/randytarampi/me/commit/d95dc16e711e80500c6dc8f6731242cff14402af)), closes [docs/CONVENTIONS.md#error-handling](https://github.com/docs/CONVENTIONS.md/issues/error-handling)
+* **service:** update serverless.yml for v4's stricter schema validation ([fd1da34](https://github.com/randytarampi/me/commit/fd1da346c9c36e69f85f040cc6fb699504f5d129))
+* **test:** correct nyc require depth for relocated workspaces ([0369a62](https://github.com/randytarampi/me/commit/0369a6276e39e29708e31a6631a098b4d4774e81))
+* **test:** point nyc at babel.register.cjs ([71f13a2](https://github.com/randytarampi/me/commit/71f13a2170dffa6fe9f3a293640558a096ce2480))
+* **test:** report coverage instead of gating on a threshold nobody set ([21f2ded](https://github.com/randytarampi/me/commit/21f2ded6ba89275b5ee06d5197a7482fb3a9153d))
+* **test:** stop nyc re-registering Babel in every child process ([4be8bf7](https://github.com/randytarampi/me/commit/4be8bf75c69c3fd5e43378f738a16601c91fb44f))
+
+### Features
+
+* **posts:** add V5 public feed pagination ([e634a09](https://github.com/randytarampi/me/commit/e634a096c51ddb141fb2abfbca91992e5a01246e))
+* **posts:** declare public feed index ([1e03422](https://github.com/randytarampi/me/commit/1e03422e4c1bdbe49c4c6943e950a84ac4bdb285))
+* **posts:** persist public feed attributes ([489b3d9](https://github.com/randytarampi/me/commit/489b3d9ad39279e01d02bf0061dc7fb482074ac9))
+* **service,infrastructure:** make all thirteen service secrets optional ([07f4d46](https://github.com/randytarampi/me/commit/07f4d46ff27a77c0be3e95889629bddfed702376))
+* **service:** add GitHub source for repos and gists ([2f7e384](https://github.com/randytarampi/me/commit/2f7e3847acb2d32cb5ee51c140c0495a93355324)), closes [#178](https://github.com/randytarampi/me/issues/178)
+* **service:** add safe public-feed backfill ([0734e55](https://github.com/randytarampi/me/commit/0734e55fe82cd4c34f82481be7d58bb41b9f4b4d))
+* **service:** add SoundCloud source for user tracks ([943fa1e](https://github.com/randytarampi/me/commit/943fa1e72e02a59787ff1e7971a86f78cec47337))
+* **service:** add StackOverflow source for user posts ([2551951](https://github.com/randytarampi/me/commit/255195163ee065250a0daae7549c825528018349))
+* **service:** Add the local V5 feed harness. One command owns LocalStack → migrate → seed → Offline → webpack → layered tests → cleanup, so we stop paying 30-minute deploy tolls to learn things localhost can tell us in seconds. 🏎️ ([f82304c](https://github.com/randytarampi/me/commit/f82304c72547487445196467bf9dfc9016dbe54d))
+* **service:** add Vimeo source for user videos ([741b57b](https://github.com/randytarampi/me/commit/741b57b7a588de963476a163fbffe1d995497ea1))
+* **service:** add WordPress source for blog posts ([c5a352f](https://github.com/randytarampi/me/commit/c5a352fbcc632dafc69be1d19def3205cefb6a14))
+* **service:** add YouTube source for channel uploads ([5395d4b](https://github.com/randytarampi/me/commit/5395d4b2ed5cf8c49b58413f0a9a70a863f75177))
+* **service:** wrap lambda handlers with sentry ([123a155](https://github.com/randytarampi/me/commit/123a15573c7108fdf48dd6f943ac734a0d4831dc))
+
+### Performance Improvements
+
+* **service:** raise dev Lambda memory ([34dc575](https://github.com/randytarampi/me/commit/34dc5754c58d68815e528cc59fbc32e2f5661803))
+* **service:** raise Lambda memory across stages ([19490b1](https://github.com/randytarampi/me/commit/19490b13eba8baa15403429b5494f0272efd6c48))
+
+
 # [8.0.0](https://github.com/randytarampi/me/compare/v7.0.1...v8.0.0) (2026-06-28)
 
 

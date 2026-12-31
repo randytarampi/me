@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.1.0](https://github.com/randytarampi/me/compare/v8.0.0...v8.1.0) (2026-12-31)
+
+### Bug Fixes
+
+* **build:** de-duplicate prd RAF polyfill ([9b0c739](https://github.com/randytarampi/me/commit/9b0c7390d3af9dc201c8d928678292aac49520f5))
+* **build:** select per-stage web assets in www, resume and letter builds ([4e3d673](https://github.com/randytarampi/me/commit/4e3d673b67a5afb3e549eee391e957a63f9fa58f))
+* declare the build binaries each package actually invokes ([7e2bb8d](https://github.com/randytarampi/me/commit/7e2bb8d4d4a15f9a77545352c9976adddfda9c17))
+* **deps:** yarn patch react-materialize function-component defaultProps for React 19 ([c77b35f](https://github.com/randytarampi/me/commit/c77b35fab5fcd045402f87f638fff0d2d1ee0096))
+* **jsx,letter,www:** restore wrapper-level defaultProps on connected containers ([d3e044f](https://github.com/randytarampi/me/commit/d3e044fe9910ad3859999e8b9d8d67b13c7b7c78))
+* **jsx:** isolate route-bound feed state ([f417849](https://github.com/randytarampi/me/commit/f417849c04f752846a29cc3f39bc155c34f8ab79))
+* **jsx:** make runtime navigation authoritative ([a2b376b](https://github.com/randytarampi/me/commit/a2b376b72e5c0dbc415e0116f0ebebfedfd38d18))
+* **jsx:** restore nested route matching and titles ([91a2103](https://github.com/randytarampi/me/commit/91a2103be5a4b532b621bda5ddee75622adb82e1))
+* separate preuninstall from clean, use lerna run clean in clean.sh ([6daa335](https://github.com/randytarampi/me/commit/6daa335800dd46fe8968f7154b637a30d0e15046))
+* **test:** correct nyc require depth for relocated workspaces ([0369a62](https://github.com/randytarampi/me/commit/0369a6276e39e29708e31a6631a098b4d4774e81))
+* **test:** point nyc at babel.register.cjs ([71f13a2](https://github.com/randytarampi/me/commit/71f13a2170dffa6fe9f3a293640558a096ce2480))
+* **test:** report coverage instead of gating on a threshold nobody set ([21f2ded](https://github.com/randytarampi/me/commit/21f2ded6ba89275b5ee06d5197a7482fb3a9153d))
+* **test:** stop nyc re-registering Babel in every child process ([4be8bf7](https://github.com/randytarampi/me/commit/4be8bf75c69c3fd5e43378f738a16601c91fb44f))
+* **www:** gate Crisp injection on a configured website id ([833f64c](https://github.com/randytarampi/me/commit/833f64cc194b320b1af7c82de47e7f7ee0a72946))
+* **www:** read binary assets raw in the docs copy task ([acb4759](https://github.com/randytarampi/me/commit/acb4759d0e95eee099b718b61c7ad730a41878d4))
+
+### Features
+
+* **service:** Add the local V5 feed harness. One command owns LocalStack → migrate → seed → Offline → webpack → layered tests → cleanup, so we stop paying 30-minute deploy tolls to learn things localhost can tell us in seconds. 🏎️ ([f82304c](https://github.com/randytarampi/me/commit/f82304c72547487445196467bf9dfc9016dbe54d))
+
+
 # [8.0.0](https://github.com/randytarampi/me/compare/v7.0.1...v8.0.0) (2026-06-28)
 
 
