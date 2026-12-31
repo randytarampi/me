@@ -158,9 +158,11 @@ jobs:
           yarn lerna run docs --scope=jsonresume-theme-randytarampi
           yarn lerna run docs --scope=@randy.tarampi/www
 
+      # NOTE-RT: written to `$RUNNER_TEMP`, not the working directory. Archiving `.` while the
+      # gzip stream grows a file inside `.` makes GNU tar exit 1 with `file changed as we read it`.
       - name: Create release tarball
         if: ${{ steps.changed.outputs.has_changes == 'true' }}
-        run: tar -czf me.tar.gz --exclude=.git --exclude=node_modules --exclude=.yarn/cache .
+        run: tar -czf "$RUNNER_TEMP/me.tar.gz" --exclude=.git --exclude=node_modules --exclude=.yarn/cache .
 
       # NOTE-RT: no `NODE_AUTH_TOKEN`, and no `NPM_TOKEN` secret behind it. Lerna 9 performs npm's
       # OIDC exchange itself — it requests a token with audience `npm:registry.npmjs.org`, trades it
@@ -194,7 +196,7 @@ jobs:
           # release could be published with no assets at all and nothing would say so.
           assets=()
           for pattern in \
-            "me.tar.gz" \
+            "$RUNNER_TEMP/me.tar.gz" \
             "packages/jsonresume-theme/docs/resume.*.pdf" \
             "resume/docs/resume.*.pdf" \
             "letter/docs/letter.*.pdf"
