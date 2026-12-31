@@ -40,6 +40,15 @@ jobs:
             exit 1
           fi
 
+      # NOTE-RT: checking out by SHA leaves a detached HEAD, which `lerna version` rejects outright
+      # (`ENOGIT Detached git HEAD`) and `lerna publish`'s `allowBranch: main` would reject next.
+      # Put `main` back on the verified commit rather than checking out the branch by name, so a
+      # commit landing on `main` after CI finished can't slip into a release it never tested. If
+      # `main` has moved on, `lerna version` refuses as "behind remote upstream", which is the
+      # right outcome: the newer commit's own CI run will start a newer release.
+      - name: Attach `main` to the verified commit
+        run: git switch -C main
+
       - name: Setup node@24
         uses: actions/setup-node@v7
         with:
