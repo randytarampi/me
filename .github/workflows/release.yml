@@ -25,8 +25,11 @@ jobs:
     # NOTE-RT: Ubuntu 26.04 restricts unprivileged user namespaces with AppArmor, so Chromium
     # cannot start its sandbox in the release artifact build. The renderer maps this flag to
     # Puppeteer's `--no-sandbox` option, matching the existing CI and Pages build paths.
+    # `RESUME_PUPPETEER_NO_SANDBOX` is the same switch for `resume-cli`, which launches its own
+    # Puppeteer for the `jsonresume-theme` PDFs and never reads the `PRINTABLE_` one.
     env:
       PRINTABLE_PUPPETEER_NO_SANDBOX: "true"
+      RESUME_PUPPETEER_NO_SANDBOX: "true"
     runs-on: ubuntu-latest
     outputs:
       has_changes: ${{ steps.changed.outputs.has_changes }}

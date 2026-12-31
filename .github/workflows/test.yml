@@ -192,6 +192,7 @@ jobs:
           {
             echo "NODE_ENV=$DEPLOYMENT_ENVIRONMENT"
             echo "PRINTABLE_PUPPETEER_NO_SANDBOX=$CI"
+            echo "RESUME_PUPPETEER_NO_SANDBOX=$CI"
             echo "CPU_ARCH=$RUNNER_ARCH"
             echo "OS_NAME=$RUNNER_OS"
             echo "BRANCH=$GITHUB_REF_NAME"
