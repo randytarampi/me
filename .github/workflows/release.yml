@@ -124,9 +124,14 @@ jobs:
       # release must be run with `--loglevel verbose` — Lerna's OIDC helper never throws, so a
       # skipped exchange looks like a plain auth failure and the `oidc` breadcrumbs are the only
       # way to tell the two apart.
+      #
+      # `from-package`, not `from-git`: `from-git` publishes only the packages whose `package.json`
+      # changed in the HEAD commit, so any version that was tagged but never reached npm (`v8.0.0`,
+      # and `v8.1.0` from run 52946378272) would be skipped for good by every later release.
+      # `from-package` publishes whatever local version the registry doesn't have yet.
       - name: Publish packages
         if: ${{ steps.changed.outputs.has_changes == 'true' }}
-        run: yarn lerna publish from-git --yes --loglevel verbose
+        run: yarn lerna publish from-package --yes --loglevel verbose
 
       - name: Publish GitHub release
         if: ${{ steps.changed.outputs.has_changes == 'true' }}
