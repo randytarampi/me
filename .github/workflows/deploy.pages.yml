@@ -106,8 +106,9 @@ jobs:
           sudo apt-get update
           # NOTE-RT: `--yes` because relying on the runner image's assume-yes default is a wager on
           # someone else's config; `'japan*'` quoted because apt takes it as a regex, and unquoted
-          # the shell would glob it against the working directory first.
-          sudo apt-get install --yes language-pack-ja 'japan*' fonts-wqy-microhei ttf-wqy-microhei
+          # the shell would glob it against the working directory first. No `ttf-wqy-microhei`: it was
+          # only ever a transitional alias for `fonts-wqy-microhei`, and Ubuntu 26.04 dropped it.
+          sudo apt-get install --yes language-pack-ja 'japan*' fonts-wqy-microhei
 
       - name: Cache Yarn
         uses: actions/cache@v6
