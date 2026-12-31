@@ -31,6 +31,10 @@ jobs:
     runs-on:
       - ubuntu-latest
     concurrency: install-${{ github.ref }}
+    # NOTE-RT: checkout, apt and a cache restore - nothing here writes to the repository, so it
+    # doesn't inherit the repository's default write token.
+    permissions:
+      contents: read
     steps:
       - name: Set variables
         id: variables
