@@ -4495,11 +4495,11 @@ __metadata:
   linkType: hard
 
 "@hapi/content@npm:^6.0.1, @hapi/content@npm:^6.0.2":
-  version: 6.0.2
-  resolution: "@hapi/content@npm:6.0.2"
+  version: 6.0.4
+  resolution: "@hapi/content@npm:6.0.4"
   dependencies:
     "@hapi/boom": "npm:^10.0.0"
-  checksum: 10c0/64829e66d9a3dea512e273e96bf0d227b7d22db702b28eb2da1c16d98f8d8ebef6e2130f78b23d8f4e70d915892e84f3954eab2c0023b2be4b1dfef3fdcccb4f
+  checksum: 10c0/9ffcec3570d61cf8c98efc3c466c8c58a05d580d5a6a7ea5647ece5d304bc2d76f2c16a98891759c2179f198810db050acd2c7af5a592ab8f4e76cd8296beb70
   languageName: node
   linkType: hard
 
