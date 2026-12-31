@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.1.1](https://github.com/randytarampi/me/compare/v8.1.0...v8.1.1) (2026-12-31)
+
+### Bug Fixes
+
+* **printables:** resolve the default template through [@randy](https://github.com/randy).tarampi/views ([0b35115](https://github.com/randytarampi/me/commit/0b351155f8a3509c48cdf97a7f2406f7886cf23c))
+* **release:** publish every version npm is missing, not just HEAD's ([76c34de](https://github.com/randytarampi/me/commit/76c34de828b201a9bb73ff632d770d173b829459))
+
+
 # [8.1.0](https://github.com/randytarampi/me/compare/v8.0.0...v8.1.0) (2026-12-31)
 
 ### Bug Fixes
