@@ -109,7 +109,7 @@ jobs:
       - name: Setup dependencies on build runner
         run: |
           sudo apt-get update
-          sudo apt-get install --yes language-pack-ja 'japan*' fonts-wqy-microhei ttf-wqy-microhei
+          sudo apt-get install --yes language-pack-ja 'japan*' fonts-wqy-microhei
       - name: Actually run `yarn install`
         run: yarn install
       # The browser gate starts both Serverless Offline and webpack.  Do not rely on Nx's
@@ -220,7 +220,7 @@ jobs:
       - name: Setup dependencies on build runner
         run: |
           sudo apt-get update
-          sudo apt-get install language-pack-ja japan* fonts-wqy-microhei ttf-wqy-microhei
+          sudo apt-get install language-pack-ja japan* fonts-wqy-microhei
 
       # @NOTE-RT: Rerun `install` to make sure we've got our dependencies
       - name: Cache Yarn
