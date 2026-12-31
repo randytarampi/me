@@ -31,7 +31,10 @@ const plugins = [
 // to rewrite `dist/` to `docs/`. `@sentry/webpack-plugin` matches sourcemaps to frames by
 // embedded debug ID, so no path rewriting is required.
 //
-// Still inert until `SENTRY_AUTH_TOKEN` exists as a repository secret; nothing uploads today.
+// Runs only in deploy builds that carry `SENTRY_AUTH_TOKEN` (a repository secret, owned by
+// `infrastructure/src/github/secrets.ts`). `SENTRY_ORG`/`SENTRY_PROJECT` are repository variables
+// (`randytarampi`/`me`, the project that owns the DSN in `config/*.yml`) - without them the plugin
+// has a token but no idea where to upload, and the sourcemaps silently go nowhere.
 if (process.env.DEPLOY && process.env.SENTRY_AUTH_TOKEN) {
     plugins.push(
         sentryWebpackPlugin({
