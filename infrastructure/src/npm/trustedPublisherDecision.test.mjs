@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {spawnSync} from "node:child_process";
 import {test} from "node:test";
 import {fileURLToPath} from "node:url";
@@ -62,4 +63,30 @@ test("skips reconciliation in GitHub Actions and emits a notice", () => {
 
     assert.equal(result.status, 0);
     assert.match(result.stdout, /Skipping npm trusted-publisher reconciliation/);
+});
+
+test("runs the configured Pulumi decision script from the infrastructure source directory", () => {
+    const trustedPublishersSource = readFileSync(new URL("./trustedPublishers.ts", import.meta.url), "utf8");
+    const configuredPath = trustedPublishersSource.match(/const trustDecisionScriptPath = "([^"]+)";/)?.[1];
+    const cwd = fileURLToPath(new URL("..", import.meta.url));
+
+    assert.ok(configuredPath, "trustedPublishers.ts should configure the decision-script path");
+
+    const githubResult = spawnSync(process.execPath, [configuredPath, "--skip-on-github"], {
+        cwd,
+        encoding: "utf8",
+        env: {...process.env, GITHUB_ACTIONS: "true"}
+    });
+
+    assert.equal(githubResult.status, 0, githubResult.stderr);
+    assert.match(githubResult.stdout, /Skipping npm trusted-publisher reconciliation/);
+
+    const localResult = spawnSync(process.execPath, [configuredPath, "--skip-on-github"], {
+        cwd,
+        encoding: "utf8",
+        env: {...process.env, GITHUB_ACTIONS: "false"}
+    });
+
+    assert.equal(localResult.status, 1);
+    assert.equal(localResult.stderr, "");
 });

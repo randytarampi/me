@@ -78,10 +78,11 @@ if (ownsGlobalResources && dryRun) {
  * every CI publish wait for a maintainer to approve it with 2FA, which is defensible for a
  * portfolio and fatal to an automated release chain. Stated here so it reads as a decision.
  */
-// NOTE-RT: relative to the project root, which is where Pulumi runs local commands. An absolute
-// path would make the command text differ between a desk and a GitHub runner, and Pulumi would
-// replace — i.e. re-run — this command whenever the two alternate.
-const trustDecisionScriptPath = "src/npm/trustedPublisherDecision.mjs";
+// NOTE-RT: `command.local.Command` runs this from the Pulumi program's source directory
+// (`infrastructure/src`), so the helper is relative to that directory. An absolute path would make
+// the command text differ between a desk and a GitHub runner, and Pulumi would re-run it whenever
+// the two alternate.
+const trustDecisionScriptPath = "npm/trustedPublisherDecision.mjs";
 const trustDecisionScriptHash = createHash("sha256")
     .update(readFileSync(path.resolve(__dirname, "trustedPublisherDecision.mjs")))
     .digest("hex");
