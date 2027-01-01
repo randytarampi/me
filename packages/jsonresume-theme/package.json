@@ -13,7 +13,7 @@
     "@randy.tarampi/views": "workspace:*",
     "config": "^5.0.1",
     "core-js": "^3.49.0",
-    "resume-cli": "3.7.2"
+    "resume-cli": "3.11.0"
   },
   "devDependencies": {
     "@babel/cli": "^8.0.4",
@@ -21,7 +21,7 @@
     "express": "^5.2.1",
     "gulp": "^5.0.1",
     "mocha-junit-reporter": "^2.2.1",
-    "puppeteer": "^25.3.0"
+    "puppeteer": "^26.3.0"
   },
   "directories": {
     "lib": "./src/lib",
