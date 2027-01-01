@@ -246,18 +246,29 @@ but the Lambda does not read those files — it reads `SENTRY_DSN` from `${ssm:s
 parameter to the same value or the backend keeps reporting to the old host while the browser reports
 to the new one, which is worse than either alone: the two halves of a trace stop meeting.
 
-## `prd` requires an approval, and it costs two rounds
+## Production approvals
 
-`src/github/environments.ts` puts a required reviewer on `prd` and none on `dev`. That is a
-deliberate choice, not a default, and the consequence is worth knowing before a release rather than
-during one: `release.yml:26` and `deploy.service.yml:41` **both** declare `environment: prd`, so a
-single release stops twice —
+`src/github/environments.ts` puts a required reviewer on `prd` and none on `dev`. Release,
+infrastructure preview/deploy, service and Pages jobs declare `prd`, so review prompts follow the job
+dependency order. The Pages job now waits for the service deploy, rather than running beside it; the
+new site cannot go live ahead of its API. A production release therefore does not complete
+unattended. `canAdminsBypass` is `true`, so the bypass exists — but taking it is a decision, which is
+the point.
 
-1. before `release` versions, publishes and cuts the GitHub release;
-2. before `deploy-pages` and `deploy-service`, which wait together as one round.
+## Release rehearsal
 
-A release therefore never completes unattended. `canAdminsBypass` is `true`, so the bypass exists —
-but taking it is a decision, which is the point.
+Manually dispatch `release.yml` from `main` to run a rehearsal against `dev`. Manual dispatches are
+always non-mutating: package versions are changed only in the temporary runner, public packages are
+packed rather than published, release assets are built and checked without creating a GitHub
+release, Pulumi previews without applying, Serverless packages without deploying, and Pages uses
+`dry-run` without creating a deployment record. The rehearsal also withholds the Sentry upload token.
+
+This exercises the build, packaging and asset paths on GitHub's real runner but does not validate
+`prd`-only configuration, npm trusted publishing, or the real production changes. The npm trust
+reconciliation itself is skipped in GitHub Actions; run Pulumi locally to perform it. Pulumi records
+the CI skip as applied, so a later local `pulumi up` will not rerun the command unless its triggers
+change. Run the authenticated local update before CI records the skip, or deliberately change a
+trigger to request a later reconciliation.
 
 ## One-offs this program can't do
 
