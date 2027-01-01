@@ -28,7 +28,7 @@ environment variable and the table resource.
 
 | Module | Owns |
 | --- | --- |
-| `src/aws/oidc.ts` | The GitHub Actions OIDC provider, `me-deploy-service-<stage>`, `me-infrastructure-preview` |
+| `src/aws/oidc.ts` | The GitHub Actions OIDC provider, `me-deploy-service-<stage>`, `me-deploy-infrastructure-<stack>`, and `me-preview-infrastructure-pull-request` (pull-request previews only: reads state, decrypts stack config, cannot apply; forks get no OIDC token, so only branches pushed here can use it) |
 | `src/aws/secrets.ts` | The 13 SSM parameters `service` reads, plus the Serverless licence key |
 | `src/aws/secretNames.ts` | Just the names, so the IAM policy can enumerate them without declaring them |
 | `src/aws/adopted.ts` | Read-only lookups of the ACM certificate, KMS alias and Route53 zone `env.yml` hardcodes |

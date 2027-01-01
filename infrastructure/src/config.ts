@@ -89,6 +89,14 @@ export const devDeploymentBranches = config.getObject<string[]>("devDeploymentBr
 export const environmentSubject = (environment: string) =>
     `repo:${githubRepositoryFullName}:environment:${environment}`;
 
+/**
+ * The `sub` claim a `pull_request` job presents when it declares no environment.
+ *
+ * NOTE-RT: GitHub does not issue OIDC tokens to `pull_request` runs from public forks, so only a
+ * branch pushed to this repository — i.e. someone with write access — can present this subject.
+ */
+export const pullRequestSubject = `repo:${githubRepositoryFullName}:pull_request`;
+
 /** The OIDC issuer and audience GitHub Actions presents to AWS STS. */
 export const githubOidcIssuer = "token.actions.githubusercontent.com";
 export const githubOidcAudience = "sts.amazonaws.com";
