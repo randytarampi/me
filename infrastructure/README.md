@@ -192,12 +192,12 @@ requires AWS credentials, and the only credentials that exist today are the ones
 
 **Creating the GitHub App.** There is no API for creating a GitHub App, so this one click stays
 manual. It replaces `GH_PAGES_DEPLOYMENT_TOKEN` — a classic PAT with no expiry and write access to
-three repositories, unchanged since 2022. OIDC genuinely cannot help here: the Pages deploy pushes
-to `randytarampi/randytarampi.github.io` and `randytarampi/me.resume`, and GitHub's OIDC subject is
+the dev Pages target `randytarampi/randytarampi.github.io`, unchanged since 2022. OIDC genuinely
+cannot help here: that Pages deploy pushes to another repository, and GitHub's OIDC subject is
 bound to the *calling* repository.
 
-1. Create an App with `Contents: write` on the two satellite repositories.
-2. Install it on both.
+1. Create an App with `Contents: write` on `randytarampi/randytarampi.github.io`.
+2. Install it on that repository.
 3. `pulumi config set --stack prd --secret me:githubSecret.GH_PAGES_DEPLOYMENT_TOKEN '…'` in the
    interim, or switch `deploy.pages.reusable.yml` to `actions/create-github-app-token` and store the
    App id and private key instead.
@@ -254,8 +254,7 @@ during one: `release.yml:26` and `deploy.service.yml:41` **both** declare `envir
 single release stops twice —
 
 1. before `release` versions, publishes and cuts the GitHub release;
-2. before `deploy-pages`, `deploy-pages--jsonresume-theme` and `deploy-service`, which wait together
-   as one round.
+2. before `deploy-pages` and `deploy-service`, which wait together as one round.
 
 A release therefore never completes unattended. `canAdminsBypass` is `true`, so the bypass exists —
 but taking it is a decision, which is the point.
