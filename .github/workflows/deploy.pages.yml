@@ -193,9 +193,9 @@ jobs:
       # `dist/` (release run 53064606150, attempt 2), so `me.resume` shipped without them.
       - name: Build `docs`
         run: |
-          yarn lerna run build --scope=jsonresume-theme-* --scope="*/${{ steps.variables.outputs.application_name }}" --scope="*${{ steps.variables.outputs.application_name }}*"
+          yarn lerna run build --scope='jsonresume-theme-*' --scope="*/$APPLICATION_NAME" --scope="*$APPLICATION_NAME*"
           yarn workspace jsonresume-theme-randytarampi run resume
-          yarn lerna exec --scope="*/${{ steps.variables.outputs.application_name }}" --scope="*${{ steps.variables.outputs.application_name }}*" -- yarn run docs
+          yarn lerna exec --scope="*/$APPLICATION_NAME" --scope="*$APPLICATION_NAME*" -- yarn run docs
       - name: Write deployment identity marker
         run: |
           set -euo pipefail
