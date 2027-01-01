@@ -172,9 +172,14 @@ jobs:
       # from "Build packages" plus committed files — so publishing here ships exactly the tagged
       # tree. If a later step fails, the version still has no GitHub release, so the next run
       # finishes it and `from-package` skips whatever already reached npm.
+      #
+      # NOTE-RT: skip lifecycle scripts while packing. The root `prepare` and workspace `prepare`
+      # hooks start another monorepo build, which cleans and rebuilds `dist/` after "Build packages"
+      # has already produced it; that lifecycle rebuild fails (run 53053283753). The theme's
+      # `prepack` also rebuilds its output. `--ignore-scripts` keeps packing on the verified build.
       - name: Publish packages
         if: ${{ steps.changed.outputs.has_changes == 'true' }}
-        run: yarn lerna publish from-package --yes --loglevel verbose
+        run: yarn lerna publish from-package --yes --ignore-scripts --loglevel verbose
 
       - name: Build release artifacts
         if: ${{ steps.changed.outputs.has_changes == 'true' }}
