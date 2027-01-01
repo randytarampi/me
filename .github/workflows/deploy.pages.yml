@@ -33,7 +33,6 @@ on:
         type: choice
         options:
           - www
-          - jsonresume-theme
       deployment_environment:
         description: 'The targeted `DEPLOYMENT_ENVIRONMENT`'
         required: true
@@ -138,10 +137,6 @@ jobs:
               EXPECTED_BRANCH=gh-pages
               PAGES_REPOSITORY="${{ github.repository }}"
               ;;
-            jsonresume-theme:prd)
-              EXPECTED_BRANCH=main
-              PAGES_REPOSITORY="${{ github.repository_owner }}/me.resume"
-              ;;
             *) echo "Unsupported Pages target: $APPLICATION_NAME:$DEPLOYMENT_ENVIRONMENT" >&2; exit 1 ;;
           esac
 
@@ -189,8 +184,8 @@ jobs:
             core.setOutput("deployment_id", deployment.data.id);
       # NOTE-RT: build through Lerna, then run `resume` and `docs` outside the Nx task graph. As Lerna
       # targets, both first restore their cached `build`, and with no Nx daemon in CI that deletes and
-      # rewrites `dist/` — erasing the theme PDFs `resume` had just rendered before `docs` copied
-      # `dist/` (release run 53064606150, attempt 2), so `me.resume` shipped without them.
+      # rewrites `dist/` — erasing the PDFs `resume` had just rendered before `docs` copied `dist/`
+      # (release run 53064606150, attempt 2).
       - name: Build `docs`
         run: |
           yarn lerna run build --scope='jsonresume-theme-*' --scope="*/$APPLICATION_NAME" --scope="*$APPLICATION_NAME*"
@@ -267,19 +262,6 @@ jobs:
           clean: true
           branch: gh-pages
           folder: ${{ steps.variables.outputs.application_name }}/docs
-          token: ${{ secrets.GH_PAGES_DEPLOYMENT_TOKEN }}
-        timeout-minutes: 10
-      - name: Actually deploy (jsonresume-theme/prd)
-        if: ${{ (inputs.application_name || github.event.inputs.application_name || 'www') == 'jsonresume-theme' && (inputs.deployment_environment || github.event.inputs.deployment_environment || 'dev') == 'prd' }}
-        uses: JamesIves/github-pages-deploy-action@v4.8.0
-        with:
-          git-config-email: ${{ env.GITHUB_ACTIONS_AUTHOR_EMAIL }}
-          git-config-name: ${{ env.GITHUB_ACTIONS_AUTHOR_NAME }} (jsonresume-theme/prd)
-          force: true
-          clean: true
-          branch: main
-          folder: ${{ steps.variables.outputs.application_name }}/docs
-          repository-name: ${{ github.repository_owner }}/me.resume
           token: ${{ secrets.GH_PAGES_DEPLOYMENT_TOKEN }}
         timeout-minutes: 10
       - name: Handle deployment (success)
