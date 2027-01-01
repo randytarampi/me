@@ -16,11 +16,11 @@ const config = new pulumi.Config("me");
  * itself. `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` are not here — the deploy assumes a role.
  */
 const liveSecretNames = [
-    // NOTE-RT: still a never-expiring classic PAT with write access to three repositories, and the
+    // NOTE-RT: still a never-expiring classic PAT with write access to the dev Pages target, and the
     // only credential here that OIDC cannot replace: the Pages deploy pushes to
-    // `randytarampi/randytarampi.github.io` and `randytarampi/me.resume`, and GitHub's OIDC subject
-    // is bound to the *calling* repository. A GitHub App installation token replaces it; creating
-    // the App is one of the two irreducibly manual steps in `README.md`.
+    // `randytarampi/randytarampi.github.io`, and GitHub's OIDC subject is bound to the *calling*
+    // repository. A GitHub App installation token replaces it; creating the App is one of the two
+    // irreducibly manual steps in `README.md`.
     "GH_PAGES_DEPLOYMENT_TOKEN",
     "COVERALLS_REPO_TOKEN",
     // Used by the webpack sourcemap plugin through the repository secret.

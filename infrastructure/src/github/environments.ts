@@ -33,9 +33,8 @@ const environment = (name: string) => new github.RepositoryEnvironment(name, {
     // NOTE-RT: `prd` requires an approval, permanently. This was decided rather than discovered, and
     // the cost is worth stating plainly: `release.yml:26` and `deploy.service.yml:41` *both* declare
     // `environment: prd`, so every release waits for a human twice — once before `release` versions
-    // and publishes, then again before `deploy-pages`, `deploy-pages--jsonresume-theme` and
-    // `deploy-service` (which wait together, as one round). A release therefore never completes
-    // unattended. That is the point.
+    // and publishes, then again before `deploy-pages` and `deploy-service` (which wait together, as
+    // one round). A release therefore never completes unattended. That is the point.
     //
     // `dev` gets none: it is the rehearsal, and a rehearsal nobody can run is not one.
     ...(name === "prd" ? {reviewers: [{users: [reviewerUserId]}]} : {}),
