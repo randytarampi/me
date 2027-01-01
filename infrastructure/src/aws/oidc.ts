@@ -165,8 +165,7 @@ const serviceDeployPolicy = new aws.iam.Policy(`me-deploy-service-${stage}`, {
                 Action: ["dynamodb:*", "sns:*"],
                 Resource: [
                     `arn:aws:dynamodb:${region}:${account}:table/${stage}-service-*`,
-                    `arn:aws:sns:${region}:${account}:service-${stage}-*`,
-                    `arn:aws:sns:${region}:${account}:CloudWatchNotifications`
+                    `arn:aws:sns:${region}:${account}:service-${stage}-*`
                 ]
             },
             {
@@ -210,10 +209,10 @@ const serviceDeployPolicy = new aws.iam.Policy(`me-deploy-service-${stage}`, {
             {
                 Sid: "ApiGatewayAlarmsAndDns",
                 Effect: "Allow",
-                // NOTE-RT: deliberately unscoped, and the honest reason is that these three
-                // services name resources with generated ids the deploy cannot know in advance:
-                // API Gateway rest-api ids, CloudWatch alarm creation, and Route53 change-batches
-                // against a zone whose record set does not exist until the deploy makes it.
+                // NOTE-RT: CloudWatch alarm permissions remain until the service stack has removed
+                // its existing alarms; `cloudwatch:DeleteAlarms` is needed for that transition.
+                // The other unscoped permissions are for API Gateway rest-api ids and Route53
+                // change-batches against a zone whose record set does not exist until deploy.
                 // `serverless-domain-manager` also has to *list* certificates to find one by name.
                 Action: [
                     "apigateway:*",
