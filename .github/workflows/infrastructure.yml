@@ -18,21 +18,26 @@ concurrency:
   group: infrastructure-${{ github.ref }}
   cancel-in-progress: true
 
-# NOTE-RT: a called workflow can only narrow the caller's token, never widen it. Without this,
-# `deploy.infrastructure.yml`'s `id-token: write` resolved to nothing and no preview could assume
-# a role, even before the environment rules rejected it.
 permissions:
   contents: read
-  id-token: write
-  pull-requests: write
 
+# NOTE-RT: a called workflow can only narrow the caller's token, never widen it, so the calling
+# jobs grant what `deploy.infrastructure.yml`'s preview job needs: an OIDC token and a PR comment.
 jobs:
   preview-dev:
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
     uses: ./.github/workflows/deploy.infrastructure.yml
     with:
       stack: dev
 
   preview-prd:
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
     uses: ./.github/workflows/deploy.infrastructure.yml
     with:
       stack: prd

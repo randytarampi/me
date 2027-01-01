@@ -35,8 +35,6 @@ concurrency:
 
 permissions:
   contents: read
-  id-token: write
-  pull-requests: write
 
 jobs:
   preview:
@@ -48,6 +46,10 @@ jobs:
     # GitHub gives them no OIDC token, so they could only ever fail.
     if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
     environment: ${{ github.event_name != 'pull_request' && (inputs.stack || github.event.inputs.stack || 'dev') || '' }}
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - name: Run `git checkout`
@@ -92,6 +94,9 @@ jobs:
     # preview succeeds; the `dev` environment deploys automatically after a successful preview.
     if: ${{ github.event_name != 'pull_request' && !(inputs.preview_only || github.event.inputs.preview_only == 'true') }}
     environment: ${{ inputs.stack || github.event.inputs.stack || 'dev' }}
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - name: Run `git checkout`
