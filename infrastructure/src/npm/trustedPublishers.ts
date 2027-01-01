@@ -1,3 +1,7 @@
+import {createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
+import * as path from "node:path";
+
 import * as command from "@pulumi/command";
 import * as pulumi from "@pulumi/pulumi";
 
@@ -33,12 +37,13 @@ const releaseWorkflowFile = "release.yml";
 const releaseEnvironment = "prd";
 
 /**
- * Dry run by default, and this is deliberate rather than timid.
+ * Dry run by default for stacks without an explicit decision; `prd` opts into reconciliation in
+ * `Pulumi.prd.yaml`.
  *
  * NOTE-RT: the registry permits exactly **one** trusted-publisher configuration per package. A
- * wrong `--file` or `--environment` is not something you overwrite — it has to be found with
- * `npm trust list` and revoked by id, one package at a time, 13 times. Reading a dry run first
- * costs one command; getting it wrong costs an afternoon.
+ * wrong `--file`, `--repository` or `--environment` is not something you overwrite — it has to be
+ * found with `npm trust list` and revoked by id, one package at a time. The reconciler checks the
+ * exact claims and the publish-only permission before keeping an entry.
  *
  * Flip it once the output looks right: `pulumi config set --stack prd me:npmTrustDryRun false`.
  */
@@ -64,24 +69,67 @@ if (ownsGlobalResources && dryRun) {
  * resources in parallel, which collides with both npm's rate limiting and the single five-minute
  * two-factor skip window; npm's own bulk-usage guidance is a loop with a 2-second sleep.
  *
- * NOTE-RT: idempotent by checking `npm trust list` first, because re-running on an
- * already-configured package is an *error*, not a no-op.
+ * NOTE-RT: idempotent by parsing `npm trust list --json`. A matching entry is kept; a mismatched
+ * one is revoked by its returned id before the expected entry is created. Re-running on an already
+ * configured package is an *error*, not a no-op.
  *
  * NOTE-RT: `--allow-publish` rather than `--allow-stage-publish`. The hardened alternative makes
  * every CI publish wait for a maintainer to approve it with 2FA, which is defensible for a
  * portfolio and fatal to an automated release chain. Stated here so it reads as a decision.
  */
+const trustDecisionScriptPath = path.resolve(__dirname, "trustedPublisherDecision.mjs");
+const trustDecisionScriptHash = createHash("sha256")
+    .update(readFileSync(trustDecisionScriptPath))
+    .digest("hex");
+
 const trustScript = `set -euo pipefail
+
+if node "${trustDecisionScriptPath}" --skip-on-github; then
+    exit 0
+fi
 
 packages=(${publishableWorkspaces.map(name => `"${name}"`).join(" ")})
 
 for pkg in "\${packages[@]}"; do
-    if npm trust list --json "$pkg" 2>/dev/null | grep -q '"id"'; then
-        echo "- $pkg already has a trusted publisher; leaving it alone"
+    trust_json=$(npm trust list --json "$pkg")
+    decision=$(printf '%s' "$trust_json" | node "${trustDecisionScriptPath}" \
+        ${githubRepositoryFullName} ${releaseWorkflowFile} ${releaseEnvironment})
+    matching_id=$(node -e 'const result = JSON.parse(require("node:fs").readFileSync(0, "utf8")); process.stdout.write(result.matchingIds[0] || "");' <<< "$decision")
+    stale_ids=$(node -e 'const result = JSON.parse(require("node:fs").readFileSync(0, "utf8")); process.stdout.write(result.staleIds.join("\\n"));' <<< "$decision")
+
+    if [ -n "$matching_id" ]; then
+        if [ -n "$stale_ids" ]; then
+            if [ "${dryRun}" = "true" ]; then
+                echo "- $pkg has an exact match; dry run would also revoke stale entries: $stale_ids"
+            else
+                while IFS= read -r id; do
+                    [ -n "$id" ] || continue
+                    npm trust revoke "$pkg" --id="$id"
+                    sleep 2
+                done <<< "$stale_ids"
+            fi
+        fi
+        echo "- $pkg already has the expected publisher; leaving it in place"
         continue
     fi
 
-    echo "- configuring $pkg"
+    if [ -n "$stale_ids" ] && [ "${dryRun}" = "true" ]; then
+        echo "- $pkg dry run would revoke stale entries: $stale_ids, then configure the expected publisher"
+        continue
+    fi
+
+    while IFS= read -r id; do
+        [ -n "$id" ] || continue
+        npm trust revoke "$pkg" --id="$id"
+        sleep 2
+    done <<< "$stale_ids"
+
+    if [ -z "$stale_ids" ]; then
+        echo "- configuring $pkg"
+    else
+        echo "- replacing stale trusted publisher for $pkg"
+    fi
+
     npm trust github "$pkg" \\
         --file ${releaseWorkflowFile} \\
         --repository ${githubRepositoryFullName} \\
@@ -104,6 +152,7 @@ export const npmTrustedPublishers = ownsGlobalResources
             ...publishableWorkspaces,
             releaseWorkflowFile,
             releaseEnvironment,
+            trustDecisionScriptHash,
             String(dryRun)
         ]
     })
