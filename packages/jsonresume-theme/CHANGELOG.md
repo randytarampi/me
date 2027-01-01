@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.1.2](https://github.com/randytarampi/me/compare/v8.1.1...v8.1.2) (2027-01-01)
+
+### Bug Fixes
+
+* **theme:** fail when resume PDF exports fail ([90a0f91](https://github.com/randytarampi/me/commit/90a0f915f9c84b6b70a2a02a12e76b1de3afda90))
+* **theme:** use current Puppeteer for resume PDFs ([1ce3397](https://github.com/randytarampi/me/commit/1ce3397a0c8f270523af469d57487ed92a28def9))
+
+
 ## [8.1.1](https://github.com/randytarampi/me/compare/v8.1.0...v8.1.1) (2026-12-31)
 
 **Note:** Version bump only for package jsonresume-theme-randytarampi

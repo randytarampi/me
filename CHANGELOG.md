@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.1.2](https://github.com/randytarampi/me/compare/v8.1.1...v8.1.2) (2027-01-01)
+
+### Bug Fixes
+
+* **ci:** disable Chromium sandbox for resume-cli PDF exports ([aec4311](https://github.com/randytarampi/me/commit/aec4311a318293ca7bad9cad411dc2a2864225a1))
+* **pages:** keep theme PDFs through the docs copy ([1c3d532](https://github.com/randytarampi/me/commit/1c3d532460f4f04fca2e778f517704008c0e40d6))
+* **pages:** read the application name from the job env in the docs build ([ecce776](https://github.com/randytarampi/me/commit/ecce776e38ca8a737de6fc4b8e8a46d56e70d76c)), closes [#1073](https://github.com/randytarampi/me/issues/1073)
+* **release:** disable Chromium sandbox on GitHub runners ([a8ce416](https://github.com/randytarampi/me/commit/a8ce416a5e0b68c644a655019d3df1108321387b))
+* **release:** finish a tagged version that never got its release ([a13bc7b](https://github.com/randytarampi/me/commit/a13bc7be13f5017f32b2eb663c8bb0f9a4f1bd20))
+* **release:** publish packages before building release artifacts ([0562746](https://github.com/randytarampi/me/commit/0562746ff3e3f7ba8db412f64aca848377bddb62))
+* **release:** run artifact scripts outside the Nx task graph ([88c87ed](https://github.com/randytarampi/me/commit/88c87ed74f65130a42b9a446f1edef43038ee37f))
+* **release:** skip lifecycle scripts when publishing packages ([64436ce](https://github.com/randytarampi/me/commit/64436cead84eee290d762c5d8580a10bc7b2acfa))
+* **release:** write the release tarball outside the tree it archives ([efd828a](https://github.com/randytarampi/me/commit/efd828a9a578484752d19df1d8e781953ad8a07a))
+* **theme:** fail when resume PDF exports fail ([90a0f91](https://github.com/randytarampi/me/commit/90a0f915f9c84b6b70a2a02a12e76b1de3afda90))
+* **theme:** use current Puppeteer for resume PDFs ([1ce3397](https://github.com/randytarampi/me/commit/1ce3397a0c8f270523af469d57487ed92a28def9))
+
+
 ## [8.1.1](https://github.com/randytarampi/me/compare/v8.1.0...v8.1.1) (2026-12-31)
 
 ### Bug Fixes
