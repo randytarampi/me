@@ -35,7 +35,7 @@ const plugins = [
 // `infrastructure/src/github/secrets.ts`). `SENTRY_ORG`/`SENTRY_PROJECT` are repository variables
 // (`randytarampi`/`me`, the project that owns the DSN in `config/*.yml`) - without them the plugin
 // has a token but no idea where to upload, and the sourcemaps silently go nowhere.
-if (process.env.DEPLOY && process.env.SENTRY_AUTH_TOKEN) {
+if (process.env.DEPLOY && process.env.SENTRY_AUTH_TOKEN && process.env.DRY_RUN !== "true") {
     plugins.push(
         sentryWebpackPlugin({
             org: process.env.SENTRY_ORG,
