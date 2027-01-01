@@ -15,6 +15,11 @@ on:
         description: 'The ref or SHA used in deployment metadata'
         required: true
         type: string
+      dry_run:
+        description: 'Build and validate without publishing or recording a deployment'
+        required: false
+        default: false
+        type: boolean
     secrets:
       # NOTE-RT: the AWS credentials are gone. They were injected as job-level `env` for years and
       # nothing here ever read them — `www` declares no AWS dependency at all, and the repo's only
@@ -41,9 +46,14 @@ on:
         options:
           - dev
           - prd
+      dry_run:
+        description: 'Build and validate without publishing or recording a deployment'
+        required: true
+        default: false
+        type: boolean
 
 concurrency:
-  group: deploy-pages-${{ github.ref }}-${{ inputs.application_name || github.event.inputs.application_name || 'www' }}-${{ inputs.deployment_environment || github.event.inputs.deployment_environment || 'dev' }}
+  group: deploy-pages-${{ github.ref }}-${{ inputs.application_name || github.event.inputs.application_name || 'www' }}-${{ inputs.deployment_environment || github.event.inputs.deployment_environment || 'dev' }}-${{ (inputs.dry_run || github.event.inputs.dry_run == 'true') && 'dry-run' || 'deploy' }}
   cancel-in-progress: true
 
 jobs:
@@ -59,9 +69,9 @@ jobs:
       APPLICATION_NAME: ${{ inputs.application_name || github.event.inputs.application_name || 'www' }}
       DEPLOYMENT_ENVIRONMENT: ${{ inputs.deployment_environment || github.event.inputs.deployment_environment || 'dev' }}
       DEPLOYMENT_REF: ${{ inputs.deployment_ref || github.sha }}
+      DRY_RUN: ${{ inputs.dry_run || github.event.inputs.dry_run == 'true' }}
       GITHUB_ACTIONS_AUTHOR_EMAIL: github@randytarampi.ca
       GITHUB_ACTIONS_AUTHOR_NAME: deploy.pages
-      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
       SENTRY_ORG: ${{ vars.SENTRY_ORG }}
       SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
     runs-on:
@@ -168,6 +178,7 @@ jobs:
       # can't declare an `environment:`, so the GitHub deployment has to be created by hand.
       - name: Setup for deployment
         id: deployment
+        if: ${{ env.DRY_RUN != 'true' }}
         uses: actions/github-script@v8
         with:
           script: |
@@ -187,6 +198,8 @@ jobs:
       # rewrites `dist/` — erasing the PDFs `resume` had just rendered before `docs` copied `dist/`
       # (release run 53064606150, attempt 2).
       - name: Build `docs`
+        env:
+          SENTRY_AUTH_TOKEN: ${{ (inputs.dry_run || github.event.inputs.dry_run == 'true') && 'disabled-for-rehearsal' || secrets.SENTRY_AUTH_TOKEN }}
         run: |
           yarn lerna run build --scope='jsonresume-theme-*' --scope="*/$APPLICATION_NAME" --scope="*$APPLICATION_NAME*"
           yarn workspace jsonresume-theme-randytarampi run resume
@@ -246,6 +259,7 @@ jobs:
           git-config-name: ${{ env.GITHUB_ACTIONS_AUTHOR_NAME }} (www/dev)
           force: true
           clean: true
+          dry-run: ${{ env.DRY_RUN == 'true' }}
           branch: main
           folder: ${{ steps.variables.outputs.application_name }}/docs
           repository-name: ${{ github.repository_owner }}/${{ github.repository_owner }}.github.io
@@ -260,12 +274,13 @@ jobs:
           single-commit: true
           force: true
           clean: true
+          dry-run: ${{ env.DRY_RUN == 'true' }}
           branch: gh-pages
           folder: ${{ steps.variables.outputs.application_name }}/docs
           token: ${{ secrets.GH_PAGES_DEPLOYMENT_TOKEN }}
         timeout-minutes: 10
       - name: Handle deployment (success)
-        if: success()
+        if: ${{ success() && env.DRY_RUN != 'true' }}
         uses: actions/github-script@v8
         env:
           DEPLOYMENT_ID: ${{ steps.deployment.outputs.deployment_id }}
@@ -278,7 +293,7 @@ jobs:
               state: "success"
             });
       - name: Handle deployment (failure)
-        if: failure()
+        if: ${{ failure() && env.DRY_RUN != 'true' }}
         uses: actions/github-script@v8
         env:
           DEPLOYMENT_ID: ${{ steps.deployment.outputs.deployment_id }}

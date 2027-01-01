@@ -7,6 +7,11 @@ on:
         description: 'The Pulumi stack (dev or prd)'
         required: true
         type: string
+      preview_only:
+        description: 'Run preview without applying changes'
+        required: false
+        default: false
+        type: boolean
 
   workflow_dispatch:
     inputs:
@@ -18,9 +23,14 @@ on:
         options:
           - dev
           - prd
+      preview_only:
+        description: 'Run preview without applying changes'
+        required: true
+        default: false
+        type: boolean
 
 concurrency:
-  group: deploy-infrastructure-${{ github.ref }}-${{ inputs.stack || 'dispatch' }}
+  group: deploy-infrastructure-${{ github.ref }}-${{ inputs.stack || github.event.inputs.stack || 'dev' }}-${{ (inputs.preview_only || github.event.inputs.preview_only == 'true') && 'preview-only' || 'up' }}
   cancel-in-progress: true
 
 permissions:
@@ -74,7 +84,7 @@ jobs:
     # NOTE-RT: on pull requests, only the preview job runs — `pulumi up` is a deliberate act run by
     # a human who has read the diff. The `prd` environment requires manual approval after the
     # preview succeeds; the `dev` environment deploys automatically after a successful preview.
-    if: ${{ github.event_name != 'pull_request' }}
+    if: ${{ github.event_name != 'pull_request' && !(inputs.preview_only || github.event.inputs.preview_only == 'true') }}
     environment: ${{ inputs.stack || github.event.inputs.stack || 'dev' }}
     runs-on: ubuntu-latest
     steps:

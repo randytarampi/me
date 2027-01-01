@@ -7,6 +7,11 @@ on:
         description: 'The deployment environment'
         required: true
         type: string
+      dry_run:
+        description: 'Package without deploying'
+        required: false
+        default: false
+        type: boolean
     # NOTE-RT: no `secrets:`. The AWS credentials are gone — this job assumes
     # `me-deploy-service-<stage>` via OIDC (see `infrastructure/src/aws/oidc.ts`) — and the
     # Serverless Framework licence key is read from SSM at `/serverless-framework/license-key`,
@@ -24,9 +29,14 @@ on:
         options:
           - dev
           - prd
+      dry_run:
+        description: 'Package without deploying'
+        required: true
+        default: false
+        type: boolean
 
 concurrency:
-  group: deploy-service-${{ github.ref }}
+  group: deploy-service-${{ github.ref }}-${{ inputs.deployment_environment || github.event.inputs.deployment_environment || 'dev' }}-${{ (inputs.dry_run || github.event.inputs.dry_run == 'true') && 'dry-run' || 'deploy' }}
   cancel-in-progress: true
 
 permissions:
@@ -39,10 +49,12 @@ permissions:
 jobs:
   deploy-service:
     name: Deploy service to ${{ inputs.deployment_environment }}
-    environment: ${{ inputs.deployment_environment }}
+    environment: ${{ inputs.deployment_environment || github.event.inputs.deployment_environment || 'dev' }}
     runs-on: ubuntu-latest
     env:
-      NODE_ENV: ${{ inputs.deployment_environment }}
+      NODE_ENV: ${{ inputs.deployment_environment || github.event.inputs.deployment_environment || 'dev' }}
+      AWS_REGION: ${{ (inputs.deployment_environment || github.event.inputs.deployment_environment || 'dev') == 'prd' && 'ca-central-1' || 'us-east-1' }}
+      DRY_RUN: ${{ inputs.dry_run || github.event.inputs.dry_run == 'true' }}
     steps:
       - name: Run `git checkout`
         uses: actions/checkout@v7
@@ -87,7 +99,7 @@ jobs:
           # `us-east-1` (see `service/package.json`). Both pass `--region` explicitly, so a
           # mismatch here was survivable rather than harmless — anything else the job asks AWS
           # for would have gone to the wrong region.
-          aws-region: ${{ inputs.deployment_environment == 'prd' && 'ca-central-1' || 'us-east-1' }}
+          aws-region: ${{ env.AWS_REGION }}
 
       - name: Prove which identity we're deploying as
         # NOTE-RT: cheap, and it is the assertion that the whole OIDC migration turns on — the ARN
@@ -97,4 +109,9 @@ jobs:
         run: aws sts get-caller-identity
 
       - name: Deploy service
+        if: ${{ env.DRY_RUN != 'true' }}
         run: cd service && yarn run deploy
+
+      - name: Package service (dry-run)
+        if: ${{ env.DRY_RUN == 'true' }}
+        run: cd service && yarn run sls package --stage "$NODE_ENV" --region "$AWS_REGION"
