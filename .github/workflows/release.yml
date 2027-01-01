@@ -5,11 +5,12 @@ on:
     workflows: ["CI"]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
 
 # Branch protection is still required to prevent direct pushes to main from bypassing CI.
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && 'rehearsal' || 'release' }}
   cancel-in-progress: true
 
 permissions:
@@ -20,8 +21,8 @@ permissions:
 
 jobs:
   release:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.actor != 'github-actions[bot]' }}
-    environment: prd
+    if: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.actor != 'github-actions[bot]') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+    environment: ${{ github.event_name == 'workflow_dispatch' && 'dev' || 'prd' }}
     # NOTE-RT: Ubuntu 26.04 restricts unprivileged user namespaces with AppArmor, so Chromium
     # cannot start its sandbox in the release artifact build. The renderer maps this flag to
     # Puppeteer's `--no-sandbox` option, matching the existing CI and Pages build paths.
@@ -30,21 +31,26 @@ jobs:
     env:
       PRINTABLE_PUPPETEER_NO_SANDBOX: "true"
       RESUME_PUPPETEER_NO_SANDBOX: "true"
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     outputs:
       has_changes: ${{ steps.changed.outputs.has_changes }}
       tag: ${{ steps.version.outputs.tag }}
+      release_sha: ${{ steps.changed.outputs.release_sha }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' }}
     steps:
       - name: Run `git checkout`
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ env.RELEASE_SHA }}
           fetch-depth: 0
+          persist-credentials: ${{ github.event_name != 'workflow_dispatch' }}
 
       - name: Verify the CI run matches this commit
         run: |
-          if [ "${{ github.event.workflow_run.head_sha }}" != "$(git rev-parse HEAD)" ]; then
-            echo "::error::CI run head ${{ github.event.workflow_run.head_sha }} does not match checkout $(git rev-parse HEAD) - skipping release"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_run" ] && [ "$RELEASE_SHA" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::CI run head $RELEASE_SHA does not match checkout $(git rev-parse HEAD) - skipping release"
             exit 1
           fi
 
@@ -94,10 +100,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          echo "release_sha=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
 
           needs_version=false
           if [ -n "$(yarn lerna changed -alp || true)" ]; then
             needs_version=true
+          fi
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Rehearsal: build and validate only; no registry or GitHub release changes"
+            echo "needs_version=$needs_version" >> "$GITHUB_OUTPUT"
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
           unreleased=false
@@ -142,7 +156,13 @@ jobs:
           NEEDS_VERSION: ${{ steps.changed.outputs.needs_version }}
         run: |
           if [ "$NEEDS_VERSION" = true ]; then
-            yarn lerna version --conventional-commits --yes
+            if [ "$DRY_RUN" = "true" ]; then
+              # NOTE-RT: update package versions in this ephemeral runner, but neither commit/tag
+              # them nor push. This is the rehearsal-only equivalent of the real version step.
+              yarn lerna version --conventional-commits --yes --no-git-tag-version --no-push
+            else
+              yarn lerna version --conventional-commits --yes
+            fi
           fi
           RELEASE_VERSION=$(node -p 'require("./lerna.json").version')
           echo "tag=v$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
@@ -178,8 +198,32 @@ jobs:
       # has already produced it; that lifecycle rebuild fails (run 53053283753). The theme's
       # `prepack` also rebuilds its output. `--ignore-scripts` keeps packing on the verified build.
       - name: Publish packages
-        if: ${{ steps.changed.outputs.has_changes == 'true' }}
+        if: ${{ steps.changed.outputs.has_changes == 'true' && env.DRY_RUN != 'true' }}
         run: yarn lerna publish from-package --yes --ignore-scripts --loglevel verbose
+
+      - name: Pack publishable packages (dry-run)
+        if: ${{ steps.changed.outputs.has_changes == 'true' && env.DRY_RUN == 'true' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/npm-packages"
+          while IFS= read -r workspace; do
+            [ -n "$workspace" ] || continue
+            npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/npm-packages" "./$workspace"
+          done < <(
+            yarn workspaces list --json |
+              node --input-type=module -e '
+                import {readFileSync} from "node:fs";
+
+                for (const line of readFileSync(0, "utf8").trim().split(/\r?\n/)) {
+                  const {location} = JSON.parse(line);
+                  const manifest = JSON.parse(readFileSync(location + "/package.json", "utf8"));
+                  if (!manifest.private) console.log(location);
+                }
+              '
+          )
+          shopt -s nullglob
+          archives=("$RUNNER_TEMP/npm-packages"/*.tgz)
+          test "${#archives[@]}" -gt 0
 
       # NOTE-RT: `yarn workspace … run`, not `yarn lerna run`. Through Lerna, every `letter`/`resume`/
       # `docs` target first runs its `build` dependency, and with no Nx daemon in CI a cached `build`
@@ -233,11 +277,16 @@ jobs:
             assets+=("${matched[@]}")
           done
 
-          gh release create "${{ steps.version.outputs.tag }}" \
-            --title "${{ steps.version.outputs.tag }}" \
-            --target "${{ github.event.workflow_run.head_sha }}" \
-            --notes "" \
-            "${assets[@]}"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Rehearsal: validated assets for ${RELEASE_SHA}; would create ${{ steps.version.outputs.tag }} with:"
+            printf ' - %s\n' "${assets[@]}"
+          else
+            gh release create "${{ steps.version.outputs.tag }}" \
+              --title "${{ steps.version.outputs.tag }}" \
+              --target "$RELEASE_SHA" \
+              --notes "" \
+              "${assets[@]}"
+          fi
 
   # NOTE-RT: deploys hang off `release` directly rather than off the `v*` tag it pushes. Tags
   # pushed with the checkout-persisted `GITHUB_TOKEN` never create a workflow run, so the tag
@@ -252,7 +301,8 @@ jobs:
     if: ${{ needs.release.outputs.has_changes == 'true' }}
     uses: ./.github/workflows/deploy.infrastructure.yml
     with:
-      stack: prd
+      stack: ${{ needs.release.outputs.dry_run == 'true' && 'dev' || 'prd' }}
+      preview_only: ${{ needs.release.outputs.dry_run == 'true' }}
 
   deploy-pages:
     needs:
@@ -263,8 +313,9 @@ jobs:
     uses: ./.github/workflows/deploy.pages.yml
     with:
       application_name: www
-      deployment_environment: prd
-      deployment_ref: ${{ github.event.workflow_run.head_sha }}
+      deployment_environment: ${{ needs.release.outputs.dry_run == 'true' && 'dev' || 'prd' }}
+      deployment_ref: ${{ needs.release.outputs.release_sha }}
+      dry_run: ${{ needs.release.outputs.dry_run == 'true' }}
     secrets:
       GH_PAGES_DEPLOYMENT_TOKEN: ${{ secrets.GH_PAGES_DEPLOYMENT_TOKEN }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -279,6 +330,7 @@ jobs:
     if: ${{ needs.release.outputs.has_changes == 'true' }}
     uses: ./.github/workflows/deploy.service.yml
     with:
-      deployment_environment: prd
+      deployment_environment: ${{ needs.release.outputs.dry_run == 'true' && 'dev' || 'prd' }}
+      dry_run: ${{ needs.release.outputs.dry_run == 'true' }}
     # NOTE-RT: no `secrets:` at all. The deploy assumes an OIDC role and reads the Serverless
     # licence key from SSM, so there is nothing left here to hand down.
