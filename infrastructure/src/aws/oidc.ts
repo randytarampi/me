@@ -386,15 +386,33 @@ export const infrastructurePreviewRole = infrastructureDevRole && infrastructure
         const policy = new aws.iam.RolePolicy("me-preview-infrastructure-pull-request-policy", {
             name: "me-preview-infrastructure-pull-request-policy",
             role: role.name,
-            policy: pulumi.all([infrastructureDevRole.kmsKeyArn, infrastructurePrdRole.kmsKeyArn])
-                .apply(([devKeyArn, prdKeyArn]) => JSON.stringify({
+            policy: pulumi.all([accountId, infrastructureDevRole.kmsKeyArn, infrastructurePrdRole.kmsKeyArn])
+                .apply(([account, devKeyArn, prdKeyArn]) => JSON.stringify({
                     Version: "2012-10-17",
                     Statement: [
                         {
+                            // NOTE-RT: `DescribeKey` is what `aws.kms.getAlias` calls to resolve
+                            // the alias to its key.
                             Sid: "DecryptStackConfigSecrets",
                             Effect: "Allow",
-                            Action: "kms:Decrypt",
+                            Action: ["kms:Decrypt", "kms:DescribeKey"],
                             Resource: [devKeyArn, prdKeyArn]
+                        },
+                        {
+                            // NOTE-RT: `aws.acm.getCertificate` and `aws.route53.getZone` read the
+                            // certificate body and both resources' tags. A certificate body is
+                            // public; ACM never returns the private key through these calls.
+                            Sid: "ReadLookedUpCertificatesAndZones",
+                            Effect: "Allow",
+                            Action: [
+                                "acm:GetCertificate",
+                                "acm:ListTagsForCertificate",
+                                "route53:ListTagsForResource"
+                            ],
+                            Resource: [
+                                `arn:aws:acm:*:${account}:certificate/*`,
+                                "arn:aws:route53:::hostedzone/*"
+                            ]
                         },
                         {
                             Sid: "ReadState",
