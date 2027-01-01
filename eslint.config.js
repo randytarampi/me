@@ -56,6 +56,9 @@ export default [
             "**/.webpack/**",
             "**/.dynamodb/**",
             "**/.idea/**",
+            // NOTE-RT: private local diagnostic artifacts are ignored globally by Git and are not
+            // repository source; do not make `yarn lint` depend on whichever probes a developer has.
+            "**/.slim/**",
             // NOTE-RT: Yarn's own bundled releases. Linting `.yarn/releases/yarn-*.js` accounted for
             // 7,805 of the 8,376 problems `yarn lint` reported, which buried every real one.
             "**/.yarn/**",
@@ -193,6 +196,17 @@ export default [
             sourceType: "module",
             globals: {
                 ...globals.node
+            }
+        }
+    },
+    {
+        // NOTE-RT: these scripts pass callbacks to the browser automation runtime, so their
+        // `window`/`document` references are browser globals while the outer module runs in Node.
+        files: ["scripts/feed-v5-local.mjs", "scripts/map-jitter-probe.mjs"],
+        languageOptions: {
+            globals: {
+                ...globals.node,
+                ...globals.browser
             }
         }
     }

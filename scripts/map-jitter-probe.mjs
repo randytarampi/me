@@ -275,15 +275,14 @@ const score = run => {
         const window = list.slice(Math.max(0, index - 1), index + 2).map(item => item.card?.x).filter(Number.isFinite);
         return {timestamp: frame.timestamp, x: median(window)};
     });
-    let reversals = 0, previousSign = 0, leg = 0;
+    let reversals = 0, previousSign = 0;
     for (let index = 1; index < smoothed.length; index++) {
         const delta = smoothed[index].x - smoothed[index - 1].x;
         const sign = Math.sign(delta);
         if (Math.abs(delta) >= 0.75) {
             if (sign && previousSign && sign !== previousSign && smoothed[index].timestamp - smoothed[index - 1].timestamp <= 1000) reversals++;
             previousSign = sign;
-            leg = 0;
-        } else leg += Math.abs(delta);
+        }
     }
     const relativeJumps = after.slice(2).some((frame, index) => {
         const a = after[index].relative, b = after[index + 1].relative, c = frame.relative;

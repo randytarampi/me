@@ -36,7 +36,11 @@ const assertPortAvailable = port => new Promise((resolve, reject) => {
     socket.once("connect", () => {
         socket.destroy();
         let owner = "unknown owner";
-        try { owner = execFileSync("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN"], {encoding: "utf8"}).trim().split("\n").slice(-1)[0] || owner; } catch {}
+        try {
+            owner = execFileSync("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN"], {encoding: "utf8"}).trim().split("\n").slice(-1)[0] || owner;
+        } catch {
+            // Port availability is decisive; `lsof` only enriches the error message.
+        }
         reject(new Error(`Local feed port ${port} is already in use (${owner}); stop the existing owner before retrying.`));
     });
     socket.once("error", error => {
@@ -122,7 +126,11 @@ const start = async () => {
     await Promise.all([3006, 8080].map(assertPortAvailable));
     await run("yarn", ["lerna", "run", "build", "--scope", "@randy.tarampi/js", "--scope", "@randy.tarampi/lambda-logger", "--scope", "@randy.tarampi/serverless", "--scope", "@randy.tarampi/browser-logger", "--scope", "@randy.tarampi/redux-metrics", "--scope", "@randy.tarampi/views", "--scope", "@randy.tarampi/jsx", "--scope", "@randy.tarampi/css", "--scope", "@randy.tarampi/printables", "--scope", "@randy.tarampi/resume", "--scope", "@randy.tarampi/letter", "--scope", "jsonresume-theme-randytarampi", "--scope", "@randy.tarampi/www", "--include-dependencies", "--stream"]);
     let localStackWasRunning = false;
-    try { localStackWasRunning = execFileSync("docker", ["ps", "--format", "{{.Names}}"], {encoding: "utf8"}).split("\n").includes("me-service-localstack"); } catch {}
+    try {
+        localStackWasRunning = execFileSync("docker", ["ps", "--format", "{{.Names}}"], {encoding: "utf8"}).split("\n").includes("me-service-localstack");
+    } catch {
+        // The following LocalStack start command reports Docker inspection/start failures.
+    }
     await run("yarn", ["workspace", "@randy.tarampi/service", "localstack:start"]);
     ownsLocalStack = !localStackWasRunning && execFileSync("docker", ["ps", "--format", "{{.Names}}"], {encoding: "utf8"}).split("\n").includes("me-service-localstack");
     await waitFor("http://localhost:4566/_localstack/health");
