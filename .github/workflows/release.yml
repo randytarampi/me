@@ -212,11 +212,16 @@ jobs:
 
           # NOTE-RT: no `nullglob`. A pattern that matches nothing used to vanish silently, so a
           # release could be published with no assets at all and nothing would say so.
+          #
+          # `resume/docs/resume.pdf` is exact, not `resume.*.pdf`: the `resume` package names each
+          # PDF after its template, and `src/resumes/resume.json` sets no `filename`, so it renders
+          # `resume.pdf` (run 53164588088). The size-suffixed `resume.*.pdf` names belong to the
+          # theme, and two assets with one name would make `gh release create` fail anyway.
           assets=()
           for pattern in \
             "$RUNNER_TEMP/me.tar.gz" \
             "packages/jsonresume-theme/docs/resume.*.pdf" \
-            "resume/docs/resume.*.pdf" \
+            "resume/docs/resume.pdf" \
             "letter/docs/letter.*.pdf"
           do
             # shellcheck disable=SC2206 # deliberate: $pattern is a glob and must be expanded
