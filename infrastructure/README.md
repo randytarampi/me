@@ -257,11 +257,12 @@ the point.
 
 ## Release rehearsal
 
-Manually dispatch `release.yml` from `main` to run a rehearsal against `dev`. Manual dispatches are
-always non-mutating: package versions are changed only in the temporary runner, public packages are
-packed rather than published, release assets are built and checked without creating a GitHub
+Manually dispatch `release.yml` from `main` to run a rehearsal against `dev`. It does not publish or
+deploy application state: package versions are changed only in the temporary runner, public packages
+are packed rather than published, release assets are built and checked without creating a GitHub
 release, Pulumi previews without applying, Serverless packages without deploying, and Pages uses
-`dry-run` without creating a deployment record. The rehearsal also withholds the Sentry upload token.
+`dry-run` without creating a Pages deployment record. GitHub still records the credentialed jobs in
+the `dev` environment's deployment history. The rehearsal also withholds the Sentry upload token.
 
 This exercises the build, packaging and asset paths on GitHub's real runner but does not validate
 `prd`-only configuration, npm trusted publishing, or the real production changes. The npm trust
