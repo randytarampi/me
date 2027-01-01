@@ -169,7 +169,6 @@ custom:
   # (SSM decrypts `SecureString` parameters itself), and no `package.patterns` entry for a
   # `.serverless-secrets.json` manifest that no longer gets written. The execution role also loses
   # the wildcard `ssm:GetParameters` the plugin injected at `before:package:setupProviderConfiguration`.
-  alarmTopic: ${file(env.yml):${self:provider.stage}.alarmTopic}
   serverless-offline:
     httpPort: ${file(src/serverless/util/loadConfig.cjs):posts.serverPort}
     noPrependStageInUrl: true
@@ -214,170 +213,6 @@ resources:
       Properties:
         DisplayName: ${self:provider.stage}-${self:service}-lambda-dlq
         TopicName: ${self:provider.stage}-${self:service}-lambda-dlq
-    LambdaErrorsAlarm:
-      Type: AWS::CloudWatch::Alarm
-      Properties:
-        AlarmActions:
-        - ${self:custom.alarmTopic}
-        AlarmDescription: Lambda errors
-        ComparisonOperator: GreaterThanOrEqualToThreshold
-        EvaluationPeriods: 1
-        Namespace: AWS/Lambda
-        MetricName: Errors
-        Period: 60
-        Statistic: Sum
-        Threshold: 1
-        Unit: Count
-    LambdaDurationAlarm:
-      Type: AWS::CloudWatch::Alarm
-      Properties:
-        AlarmActions:
-        - ${self:custom.alarmTopic}
-        AlarmDescription: Long running lambdas
-        ComparisonOperator: GreaterThanOrEqualToThreshold
-        EvaluationPeriods: 1
-        Namespace: AWS/Lambda
-        MetricName: Duration
-        Threshold: 45000
-        Period: 60
-        Statistic: Maximum
-        Unit: Milliseconds
-    ApiGateway4xxAlarm:
-      Type: AWS::CloudWatch::Alarm
-      Properties:
-        AlarmActions:
-        - ${self:custom.alarmTopic}
-        AlarmDescription: 4xx Errors
-        ComparisonOperator: GreaterThanOrEqualToThreshold
-        Dimensions:
-        - Value: ${self:provider.stage}-${self:service}
-          Name: ApiName
-        - Value: ${self:provider.stage}
-          Name: Stage
-        EvaluationPeriods: 1
-        Namespace: AWS/ApiGateway
-        MetricName: 4XXError
-        Period: 60
-        Statistic: Sum
-        Threshold: 1
-        Unit: Count
-    ApiGateway5xxAlarm:
-      Type: AWS::CloudWatch::Alarm
-      Properties:
-        AlarmActions:
-        - ${self:custom.alarmTopic}
-        AlarmDescription: 5xx Errors
-        ComparisonOperator: GreaterThanOrEqualToThreshold
-        Dimensions:
-        - Value: ${self:provider.stage}-${self:service}
-          Name: ApiName
-        - Value: ${self:provider.stage}
-          Name: Stage
-        EvaluationPeriods: 1
-        Namespace: AWS/ApiGateway
-        MetricName: 5XXError
-        Period: 60
-        Statistic: Sum
-        Threshold: 1
-        Unit: Count
-    PostsDynamoDbConsumedReadCapacityUnitsAlarm:
-      Type: AWS::CloudWatch::Alarm
-      Properties:
-        AlarmActions:
-        - ${self:custom.alarmTopic}
-        AlarmDescription: DynamoDB RCU Consumption
-        ComparisonOperator: GreaterThanOrEqualToThreshold
-        Dimensions:
-          - Value: ${self:provider.environment.SERVICE_POSTS_DYNAMODB_TABLE}
-            Name: TableName
-        EvaluationPeriods: 1
-        Namespace: AWS/DynamoDB
-        MetricName: ConsumedReadCapacityUnits
-        Period: 60
-        Statistic: Sum
-        Threshold: 6000
-    PostsDynamoDbConsumedWriteCapacityUnitsAlarm:
-      Type: AWS::CloudWatch::Alarm
-      Properties:
-        AlarmActions:
-        - ${self:custom.alarmTopic}
-        AlarmDescription: DynamoDB WCU Consumption
-        ComparisonOperator: GreaterThanOrEqualToThreshold
-        Dimensions:
-          - Value: ${self:provider.environment.SERVICE_POSTS_DYNAMODB_TABLE}
-            Name: TableName
-        EvaluationPeriods: 1
-        Namespace: AWS/DynamoDB
-        MetricName: ConsumedWriteCapacityUnits
-        Period: 60
-        Statistic: Sum
-        Threshold: 6000
-    PostsDynamoDbSystemErrorsAlarm:
-      Type: AWS::CloudWatch::Alarm
-      Properties:
-        AlarmActions:
-        - ${self:custom.alarmTopic}
-        AlarmDescription: DynamoDB System Errors
-        ComparisonOperator: GreaterThanOrEqualToThreshold
-        Dimensions:
-          - Value: ${self:provider.environment.SERVICE_POSTS_DYNAMODB_TABLE}
-            Name: TableName
-        EvaluationPeriods: 1
-        Namespace: AWS/DynamoDB
-        MetricName: SystemErrors
-        Period: 60
-        Statistic: Sum
-        Threshold: 1
-        Unit: Count
-    AuthInfoDynamoDbConsumedReadCapacityUnitsAlarm:
-      Type: AWS::CloudWatch::Alarm
-      Properties:
-        AlarmActions:
-          - ${self:custom.alarmTopic}
-        AlarmDescription: DynamoDB RCU Consumption
-        ComparisonOperator: GreaterThanOrEqualToThreshold
-        Dimensions:
-          - Value: ${self:provider.environment.SERVICE_AUTH_INFO_DYNAMODB_TABLE}
-            Name: TableName
-        EvaluationPeriods: 1
-        Namespace: AWS/DynamoDB
-        MetricName: ConsumedReadCapacityUnits
-        Period: 60
-        Statistic: Sum
-        Threshold: 5
-    AuthInfoDynamoDbConsumedWriteCapacityUnitsAlarm:
-      Type: AWS::CloudWatch::Alarm
-      Properties:
-        AlarmActions:
-          - ${self:custom.alarmTopic}
-        AlarmDescription: DynamoDB WCU Consumption
-        ComparisonOperator: GreaterThanOrEqualToThreshold
-        Dimensions:
-          - Value: ${self:provider.environment.SERVICE_AUTH_INFO_DYNAMODB_TABLE}
-            Name: TableName
-        EvaluationPeriods: 1
-        Namespace: AWS/DynamoDB
-        MetricName: ConsumedWriteCapacityUnits
-        Period: 60
-        Statistic: Sum
-        Threshold: 5
-    AuthInfoDynamoDbSystemErrorsAlarm:
-      Type: AWS::CloudWatch::Alarm
-      Properties:
-        AlarmActions:
-          - ${self:custom.alarmTopic}
-        AlarmDescription: DynamoDB System Errors
-        ComparisonOperator: GreaterThanOrEqualToThreshold
-        Dimensions:
-          - Value: ${self:provider.environment.SERVICE_AUTH_INFO_DYNAMODB_TABLE}
-            Name: TableName
-        EvaluationPeriods: 1
-        Namespace: AWS/DynamoDB
-        MetricName: SystemErrors
-        Period: 60
-        Statistic: Sum
-        Threshold: 1
-        Unit: Count
     S3BucketPosts:
       Type: AWS::S3::Bucket
       Properties:
@@ -386,8 +221,8 @@ resources:
     # `process.env.SERVICE_*_DYNAMODB_TABLE` in the *CLI* process, where it is never set - those are
     # Lambda environment variables from `env.yml`. `src/serverless/dynamodb/util.js`'s `setupLocal()`
     # unconditionally defaulted them, so every rendered template declared `TableName: local-posts` /
-    # `local-authInfo` while `provider.environment` - and every IAM resource ARN above and every
-    # alarm `TableName` dimension below - said `${stage}-service-posts-…`.
+    # `local-authInfo` while `provider.environment` and every IAM resource ARN above said
+    # `${stage}-service-posts-…`.
     #
     # Checked against the live account on 2026-08-02, because the answer decides whether this is a
     # cosmetic misalignment or a data-loss trap:
