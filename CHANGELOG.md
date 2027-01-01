@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.1.3](https://github.com/randytarampi/me/compare/v8.1.2...v8.1.3) (2027-01-01)
+
+### Bug Fixes
+
+* **ci:** let pull-request infrastructure previews run ([9d23935](https://github.com/randytarampi/me/commit/9d239359576fd885e182bbb4ac8df705d5a624c4))
+* **infrastructure:** allow the preview role's lookup reads ([53faee6](https://github.com/randytarampi/me/commit/53faee699fd9aefbd983b2525088efcdbba88344))
+* **infrastructure:** reconcile npm trusted publishers ([6caf242](https://github.com/randytarampi/me/commit/6caf2422595a646104bee34bdf4709b348d035f7))
+* **infrastructure:** reference the npm trust decision script by a project-relative path ([5435fe6](https://github.com/randytarampi/me/commit/5435fe6c57ff400c1d9ffaf69acc88170935c8e3))
+* **lint:** cover local probes and browser callbacks ([5e741d5](https://github.com/randytarampi/me/commit/5e741d504ec3eeaa750dc2711e998f6e8d72b8ae))
+* **release:** attach the resume package's resume.pdf ([d71acab](https://github.com/randytarampi/me/commit/d71acab642b9ad60baf1302acfa501fd386b8834))
+
+### Features
+
+* **infrastructure:** add a read-only role for pull-request previews ([42e5ecf](https://github.com/randytarampi/me/commit/42e5ecfd5ad5145ab61f1ef6e8a22f130764d192))
+
+
 ## [8.1.2](https://github.com/randytarampi/me/compare/v8.1.1...v8.1.2) (2027-01-01)
 
 ### Bug Fixes
