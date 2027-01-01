@@ -1,7 +1,7 @@
 import * as pulumi from "@pulumi/pulumi";
 
 import {apiCertificateArn, hostedZoneId, secretsKmsKeyArn} from "./aws/adopted";
-import {infrastructureDevRole, infrastructurePrdRole, serviceDeployRole} from "./aws/oidc";
+import {infrastructureDevRole, infrastructurePrdRole, infrastructurePreviewRole, serviceDeployRole} from "./aws/oidc";
 import {managedSecretNames, unmanagedSecretNames} from "./aws/secrets";
 import {githubRepositoryFullName, stage} from "./config";
 import {environments} from "./github/environments";
@@ -40,6 +40,10 @@ export const infrastructureDevRoleArn: pulumi.Output<string> | undefined =
     infrastructureDevRole?.role.arn;
 export const infrastructurePrdRoleArn: pulumi.Output<string> | undefined =
     infrastructurePrdRole?.role.arn;
+
+/** The ARN `.github/workflows/deploy.infrastructure.yml` assumes for pull-request previews. */
+export const infrastructurePreviewRoleArn: pulumi.Output<string> | undefined =
+    infrastructurePreviewRole?.role.arn;
 
 /**
  * Which of `service/env.yml`'s 13 secrets this stack has a value for, and which it does not.

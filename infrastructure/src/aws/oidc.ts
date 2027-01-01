@@ -7,6 +7,7 @@ import {
     githubOidcIssuer,
     githubRepositoryFullName,
     ownsGlobalResources,
+    pullRequestSubject,
     pulumiStateBucket,
     region,
     stage,
@@ -337,8 +338,98 @@ const infrastructureDeployRole = (stack: string) => {
         }))
     }, {provider});
 
-    return {role, policy};
+    return {role, policy, kmsKeyArn};
 };
 
 export const infrastructureDevRole = ownsGlobalResources ? infrastructureDeployRole("dev") : undefined;
 export const infrastructurePrdRole = ownsGlobalResources ? infrastructureDeployRole("prd") : undefined;
+
+/**
+ * The role `infrastructure.yml` assumes to run `pulumi preview` on a pull request.
+ *
+ * NOTE-RT: the deploy roles above trust only `environment:dev|prd`, and both environments only admit
+ * `main`, so a pull request could never reach them — every PR preview failed before its first step.
+ * This role trusts `repo:randytarampi/me:pull_request` instead, which GitHub never issues to a
+ * public fork's `pull_request` run. Anyone who can push a branch here can still edit the workflow
+ * and use the role, and a preview has to decrypt stack config, so it exposes the stack secrets to
+ * *write access* — which is already the trust boundary for this repository — but no more than that.
+ *
+ * Nothing here can change infrastructure: it reads state, writes only Pulumi's lock files, decrypts
+ * with the two stack keys, and makes the ACM, Route53 and KMS-alias lookups `src/aws/adopted.ts`
+ * and the roles above perform. An `up` with it fails on the first resource it tries to touch.
+ */
+export const infrastructurePreviewRole = infrastructureDevRole && infrastructurePrdRole
+    ? (() => {
+        const role = new aws.iam.Role("me-preview-infrastructure-pull-request", {
+            name: "me-preview-infrastructure-pull-request",
+            description: `pulumi preview for ${githubRepositoryFullName} pull requests`,
+            assumeRolePolicy: pulumi.all([githubOidcProviderArn]).apply(([arn]) => JSON.stringify({
+                Version: "2012-10-17",
+                Statement: [
+                    {
+                        Effect: "Allow",
+                        Principal: {Federated: arn},
+                        Action: "sts:AssumeRoleWithWebIdentity",
+                        Condition: {
+                            StringEquals: {
+                                [`${githubOidcIssuer}:aud`]: githubOidcAudience,
+                                [`${githubOidcIssuer}:sub`]: pullRequestSubject
+                            }
+                        }
+                    }
+                ]
+            })),
+            maxSessionDuration: 3600,
+            tags
+        });
+
+        const policy = new aws.iam.RolePolicy("me-preview-infrastructure-pull-request-policy", {
+            name: "me-preview-infrastructure-pull-request-policy",
+            role: role.name,
+            policy: pulumi.all([infrastructureDevRole.kmsKeyArn, infrastructurePrdRole.kmsKeyArn])
+                .apply(([devKeyArn, prdKeyArn]) => JSON.stringify({
+                    Version: "2012-10-17",
+                    Statement: [
+                        {
+                            Sid: "DecryptStackConfigSecrets",
+                            Effect: "Allow",
+                            Action: "kms:Decrypt",
+                            Resource: [devKeyArn, prdKeyArn]
+                        },
+                        {
+                            Sid: "ReadState",
+                            Effect: "Allow",
+                            Action: ["s3:GetObject", "s3:ListBucket"],
+                            Resource: [
+                                `arn:aws:s3:::${pulumiStateBucket}`,
+                                `arn:aws:s3:::${pulumiStateBucket}/*`
+                            ]
+                        },
+                        {
+                            Sid: "TakeAndReleaseTheBackendLockOnly",
+                            Effect: "Allow",
+                            Action: ["s3:PutObject", "s3:DeleteObject"],
+                            Resource: `arn:aws:s3:::${pulumiStateBucket}/.pulumi/locks/*`
+                        },
+                        {
+                            Sid: "PreviewLookups",
+                            Effect: "Allow",
+                            // NOTE-RT: list/describe calls that take no resource ARN, so IAM only
+                            // matches them against `*`. None returns secret material.
+                            Action: [
+                                "acm:ListCertificates",
+                                "acm:DescribeCertificate",
+                                "kms:ListAliases",
+                                "route53:ListHostedZones",
+                                "route53:ListHostedZonesByName",
+                                "route53:GetHostedZone"
+                            ],
+                            Resource: "*"
+                        }
+                    ]
+                }))
+        });
+
+        return {role, policy};
+    })()
+    : undefined;
