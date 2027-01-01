@@ -45,7 +45,8 @@ const releaseEnvironment = "prd";
  * found with `npm trust list` and revoked by id, one package at a time. The reconciler checks the
  * exact claims and the publish-only permission before keeping an entry.
  *
- * Flip it once the output looks right: `pulumi config set --stack prd me:npmTrustDryRun false`.
+ * `prd` opts into live reconciliation in `Pulumi.prd.yaml`; set `me:npmTrustDryRun` back to `true`
+ * to restore a simulation before any command runs.
  */
 const dryRun = config.getBoolean("npmTrustDryRun") ?? true;
 
