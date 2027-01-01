@@ -14,6 +14,7 @@ config:
   # copy, which IAM and GitHub would both reject. See `src/config.ts`.
   me:ownsGlobalResources: "true"
   me:requiredStatusCheck: test / Run affected test suite (24)
+  me:npmTrustDryRun: "false"
   me:secret.flickr-api-key:
     secure: v1:nbHrA/9L7PqROZvC:tgKzVlmsmDZkYN1E1B/ALjhHmoC/+nd2Lak0rGQSQLr0S9rbrQx1rjZTuPhVWT8k
   me:secret.flickr-api-secret:
