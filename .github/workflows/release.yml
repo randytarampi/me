@@ -181,16 +181,21 @@ jobs:
         if: ${{ steps.changed.outputs.has_changes == 'true' }}
         run: yarn lerna publish from-package --yes --ignore-scripts --loglevel verbose
 
+      # NOTE-RT: `yarn workspace … run`, not `yarn lerna run`. Through Lerna, every `letter`/`resume`/
+      # `docs` target first runs its `build` dependency, and with no Nx daemon in CI a cached `build`
+      # is restored by deleting and rewriting `dist/` — taking the PDFs the previous command had
+      # just rendered into `dist/` with it, so `docs` copied a `dist/` with no PDFs (run 53064606150,
+      # attempt 2). "Build packages" has already built every workspace, so the scripts run directly.
       - name: Build release artifacts
         if: ${{ steps.changed.outputs.has_changes == 'true' }}
         run: |
-          yarn lerna run letter --scope=@randy.tarampi/letter
-          yarn lerna run resume --scope=@randy.tarampi/resume
-          yarn lerna run resume --scope=jsonresume-theme-randytarampi
-          yarn lerna run docs --scope=@randy.tarampi/letter
-          yarn lerna run docs --scope=@randy.tarampi/resume
-          yarn lerna run docs --scope=jsonresume-theme-randytarampi
-          yarn lerna run docs --scope=@randy.tarampi/www
+          yarn workspace @randy.tarampi/letter run letter
+          yarn workspace @randy.tarampi/resume run resume
+          yarn workspace jsonresume-theme-randytarampi run resume
+          yarn workspace @randy.tarampi/letter run docs
+          yarn workspace @randy.tarampi/resume run docs
+          yarn workspace jsonresume-theme-randytarampi run docs
+          yarn workspace @randy.tarampi/www run docs
 
       # NOTE-RT: written to `$RUNNER_TEMP`, not the working directory. Archiving `.` while the
       # gzip stream grows a file inside `.` makes GNU tar exit 1 with `file changed as we read it`.
