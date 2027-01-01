@@ -271,23 +271,6 @@ jobs:
       contents: write
       deployments: write
 
-  deploy-pages--jsonresume-theme:
-    needs:
-      - release
-      - deploy-infrastructure
-    if: ${{ needs.release.outputs.has_changes == 'true' }}
-    uses: ./.github/workflows/deploy.pages.yml
-    with:
-      application_name: jsonresume-theme
-      deployment_environment: prd
-      deployment_ref: ${{ github.event.workflow_run.head_sha }}
-    secrets:
-      GH_PAGES_DEPLOYMENT_TOKEN: ${{ secrets.GH_PAGES_DEPLOYMENT_TOKEN }}
-      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-    permissions:
-      contents: write
-      deployments: write
-
   deploy-service:
     needs:
       - release
