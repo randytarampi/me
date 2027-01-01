@@ -187,10 +187,15 @@ jobs:
             });
 
             core.setOutput("deployment_id", deployment.data.id);
+      # NOTE-RT: build through Lerna, then run `resume` and `docs` outside the Nx task graph. As Lerna
+      # targets, both first restore their cached `build`, and with no Nx daemon in CI that deletes and
+      # rewrites `dist/` — erasing the theme PDFs `resume` had just rendered before `docs` copied
+      # `dist/` (release run 53064606150, attempt 2), so `me.resume` shipped without them.
       - name: Build `docs`
         run: |
-          yarn lerna run resume --scope=jsonresume-theme-*;
-          yarn lerna run docs --scope="*/${{ steps.variables.outputs.application_name }}" --scope="*${{ steps.variables.outputs.application_name }}*"
+          yarn lerna run build --scope=jsonresume-theme-* --scope="*/${{ steps.variables.outputs.application_name }}" --scope="*${{ steps.variables.outputs.application_name }}*"
+          yarn workspace jsonresume-theme-randytarampi run resume
+          yarn lerna exec --scope="*/${{ steps.variables.outputs.application_name }}" --scope="*${{ steps.variables.outputs.application_name }}*" -- yarn run docs
       - name: Write deployment identity marker
         run: |
           set -euo pipefail
