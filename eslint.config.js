@@ -173,6 +173,18 @@ export default [
         }
     },
     {
+        // NOTE-RT: infrastructure helpers are native Node ESM scripts inside the TypeScript
+        // workspace; unlike `scripts/*.mjs`, they do not live under a top-level scripts directory.
+        files: ["infrastructure/**/*.mjs"],
+        languageOptions: {
+            ecmaVersion: "latest",
+            sourceType: "module",
+            globals: {
+                ...globals.node
+            }
+        }
+    },
+    {
         // NOTE-RT: standalone probe/debug scripts (e.g. packages/*/scripts/*.mjs) run under
         // Node, not through the bundler — they get node globals so `URL`/`console` resolve.
         files: ["**/scripts/**/*.mjs"],
