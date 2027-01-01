@@ -41,7 +41,13 @@ permissions:
 jobs:
   preview:
     name: Preview ${{ inputs.stack || github.event.inputs.stack || 'dev' }}
-    environment: ${{ inputs.stack || github.event.inputs.stack || 'dev' }}
+    # NOTE-RT: pull requests preview with no environment. `dev` and `prd` only admit `main`, so a
+    # PR job that declared either was rejected before its first step. Instead, a PR assumes
+    # `me-preview-infrastructure-pull-request`, which trusts the `pull_request` subject and cannot
+    # apply anything (see `infrastructure/src/aws/oidc.ts`). Fork and Dependabot PRs are skipped:
+    # GitHub gives them no OIDC token, so they could only ever fail.
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
+    environment: ${{ github.event_name != 'pull_request' && (inputs.stack || github.event.inputs.stack || 'dev') || '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Run `git checkout`
@@ -63,7 +69,7 @@ jobs:
       - name: Assume the infrastructure deploy role
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::471964952458:role/me-deploy-infrastructure-${{ inputs.stack || github.event.inputs.stack || 'dev' }}
+          role-to-assume: arn:aws:iam::471964952458:role/${{ github.event_name == 'pull_request' && 'me-preview-infrastructure-pull-request' || format('me-deploy-infrastructure-{0}', inputs.stack || github.event.inputs.stack || 'dev') }}
           role-session-name: deploy-infrastructure-${{ github.run_id }}
           aws-region: ${{ (inputs.stack || github.event.inputs.stack || 'dev') == 'prd' && 'ca-central-1' || 'us-east-1' }}
 
