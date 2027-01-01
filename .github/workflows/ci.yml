@@ -71,6 +71,7 @@ jobs:
       - install
       - test
       - deploy__infrastructure--dev
+      - deploy__service--dev
     uses: ./.github/workflows/deploy.pages.yml
     with:
       application_name: www
