@@ -22,6 +22,8 @@ and webpack on `:8080`. It verifies fixture post `s3--@me/sep!-s3-1200` through 
 pagination, RSS and the rendered browser DOM. Press Ctrl-C to stop everything.
 CI uses the same lifecycle with `yarn local:env:check`.
 
+The local-environment and browser CI gates require a Serverless Framework v4 credential. The workflows read `SERVERLESS_ACCESS_KEY` and `SERVERLESS_LICENSE_KEY` from GitHub secrets; Dependabot pull requests need the same credential(s) configured separately under **Settings → Secrets and variables → Dependabot**. Do not put credentials in the repository or PR. Fork pull requests do not receive these secrets, so their Serverless-backed gates cannot authenticate. If Serverless exits before the API is ready, the lifecycle now reports that child-process failure immediately instead of waiting through the full readiness timeout.
+
 The aggregate test runner resets only `local-posts`, seeds the versioned
 fixture, starts Serverless Offline and webpack, waits for both readiness URLs,
 runs unit/DB/HTTP/browser lanes sequentially, and cleans up all child process
