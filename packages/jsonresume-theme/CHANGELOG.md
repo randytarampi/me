@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.1.4](https://github.com/randytarampi/me/compare/v8.1.3...v8.1.4) (2027-01-02)
+
+**Note:** Version bump only for package jsonresume-theme-randytarampi
+
+
+
+
+
 ## [8.1.2](https://github.com/randytarampi/me/compare/v8.1.1...v8.1.2) (2027-01-01)
 
 ### Bug Fixes

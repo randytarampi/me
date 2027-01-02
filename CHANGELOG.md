@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.1.4](https://github.com/randytarampi/me/compare/v8.1.3...v8.1.4) (2027-01-02)
+
+### Bug Fixes
+
+* **build:** match normalized URL in git repository allowlist ([282ee39](https://github.com/randytarampi/me/commit/282ee394e634ab77156b0ec7c71ae47b878fc7ac))
+* **ci:** fail feed gates on child startup exit ([1b2cec0](https://github.com/randytarampi/me/commit/1b2cec09e2b04840920eb6351dac0621fd4a8255))
+* **ci:** forward Serverless licence secrets to the test matrix ([41a7b7a](https://github.com/randytarampi/me/commit/41a7b7a4924f0a5a699fd2e9379bce43b921550f))
+* **deps:** pin sass to 1.x for materialize-css compatibility ([3fd177f](https://github.com/randytarampi/me/commit/3fd177fbf94ce93290af8cf549ef5d258493566b))
+* **infrastructure:** correct trusted publisher script path ([2a7cd08](https://github.com/randytarampi/me/commit/2a7cd08f0a6dd5b44b5573f16b0c7aa574bf2233))
+* **infrastructure:** pin typescript to 5.x for Pulumi ts-node ([4a00308](https://github.com/randytarampi/me/commit/4a0030868ae702a16ccca7646ff4bd050d0768d2))
+* **test:** preserve failures after report collection ([45c0f4e](https://github.com/randytarampi/me/commit/45c0f4efd1e4c648ca9509f5c7f000397d0fbd8b))
+
+
 ## [8.1.3](https://github.com/randytarampi/me/compare/v8.1.2...v8.1.3) (2027-01-01)
 
 ### Bug Fixes

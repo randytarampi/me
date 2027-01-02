@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.1.4](https://github.com/randytarampi/me/compare/v8.1.3...v8.1.4) (2027-01-02)
+
+**Note:** Version bump only for package @randy.tarampi/service
+
+
+
+
+
 ## [8.1.3](https://github.com/randytarampi/me/compare/v8.1.2...v8.1.3) (2027-01-01)
 
 **Note:** Version bump only for package @randy.tarampi/service
