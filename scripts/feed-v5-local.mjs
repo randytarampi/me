@@ -3,6 +3,7 @@ import net from "node:net";
 import {assertNode24} from "./feed-v5-runtime.mjs";
 import {runBrowserScenario} from "./browser-smoke.mjs";
 import {assertLoopbackRequests} from "./feed-v5-request-filter.mjs";
+import {waitFor} from "./feed-v5-readiness.mjs";
 
 const root = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const env = {
@@ -64,22 +65,6 @@ const run = (command, args, options = {}) => new Promise((resolve, reject) => {
 const readinessAttempts = Number.parseInt(process.env.FEED_V5_READINESS_ATTEMPTS || "60", 10);
 const readinessIntervalMs = Number.parseInt(process.env.FEED_V5_READINESS_INTERVAL_MS || "500", 10);
 
-const waitFor = async (url, attempts = readinessAttempts, intervalMs = readinessIntervalMs) => {
-    let lastError = "no response";
-    for (let attempt = 1; attempt <= attempts; attempt++) {
-        try {
-            const response = await fetch(url);
-            if (response.ok) return;
-            lastError = `HTTP ${response.status}`;
-        } catch (error) {
-            lastError = error.message;
-        }
-        console.log(`Readiness retry ${attempt}/${attempts} for ${url}: ${lastError}`);
-        await new Promise(resolve => setTimeout(resolve, intervalMs));
-    }
-    throw new Error(`Timed out waiting for ${url} after ${attempts} attempts; last error: ${lastError}`);
-};
-
 const runSentinel = async () => {
     const sentinelUid = "s3--@me/sep!-s3-1200";
     const requestOptions = {headers: {"ME-API-VERSION": "5"}};
@@ -133,7 +118,7 @@ const start = async () => {
     }
     await run("yarn", ["workspace", "@randy.tarampi/service", "localstack:start"]);
     ownsLocalStack = !localStackWasRunning && execFileSync("docker", ["ps", "--format", "{{.Names}}"], {encoding: "utf8"}).split("\n").includes("me-service-localstack");
-    await waitFor("http://localhost:4566/_localstack/health");
+    await waitFor("http://localhost:4566/_localstack/health", {attempts: readinessAttempts, intervalMs: readinessIntervalMs});
     await run("yarn", ["workspace", "@randy.tarampi/service", "localstack:migrate"]);
     await run("yarn", ["workspace", "@randy.tarampi/service", "localstack:ssm:seed"]);
     await run("yarn", ["workspace", "@randy.tarampi/service", "feed:v5:seed:reset"]);
@@ -142,8 +127,9 @@ const start = async () => {
     const www = spawn("yarn", ["workspace", "@randy.tarampi/www", "dev:client"], {cwd: root, env, stdio: "inherit", detached: true});
     children.add(service);
     children.add(www);
-    await waitFor("http://localhost:3006/posts");
-    await waitFor("http://localhost:8080/");
+    const startupChildren = [{child: service, name: "Serverless Offline"}, {child: www, name: "webpack dev server"}];
+    await waitFor("http://localhost:3006/posts", {attempts: readinessAttempts, intervalMs: readinessIntervalMs, children: startupChildren});
+    await waitFor("http://localhost:8080/", {attempts: readinessAttempts, intervalMs: readinessIntervalMs, children: startupChildren});
     await runSentinel();
     console.log("feed:v5 local loop ready: LocalStack :4566, Offline :3006, www :8080");
     console.log("Interactive local loop is ready; Ctrl-C performs process cleanup.");
