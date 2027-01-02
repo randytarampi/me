@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import {spawn} from "node:child_process";
+import {readFileSync} from "node:fs";
+import {spawn, spawnSync} from "node:child_process";
 import {createServer} from "node:http";
 import {test} from "node:test";
 import {waitFor} from "./feed-v5-readiness.mjs";
+
+const rootPackage = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 test("waitFor rejects promptly when a readiness child exits", async t => {
     for (const name of ["Serverless Offline", "webpack dev server", "local feed lifecycle"]) {
@@ -33,4 +36,17 @@ test("waitFor resolves when the endpoint becomes ready", async () => {
     } finally {
         await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     }
+});
+
+test("root test script collects reports and preserves the test failure status", () => {
+    const result = spawnSync("sh", ["-c", `yarn() { if [ "$2" = "test:actual" ]; then return 7; fi; if [ "$2" = "test:collect" ]; then printf 'collector ran\\n'; return 9; fi; return 99; }; ${rootPackage.scripts.test}`], {encoding: "utf8"});
+
+    assert.equal(result.status, 7);
+    assert.match(result.stdout, /collector ran/);
+});
+
+test("root test script reports a collection failure when the tests pass", () => {
+    const result = spawnSync("sh", ["-c", `yarn() { if [ "$2" = "test:actual" ]; then return 0; fi; if [ "$2" = "test:collect" ]; then return 9; fi; return 99; }; ${rootPackage.scripts.test}`], {encoding: "utf8"});
+
+    assert.equal(result.status, 9);
 });
