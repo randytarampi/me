@@ -164,6 +164,11 @@ jobs:
       # memory for the whole run. Useful on a laptop across many invocations; on a runner that
       # invokes Nx twice it is pure resident memory competing with the builds.
       NX_DAEMON: false
+      # NOTE-RT: `service`'s `serverlessConfig` test runs `sls print`, which requires a Serverless
+      # Framework v4 licence in CI. The other jobs already declare these; without them the test
+      # matrix fails with "You must sign in or use a License Key".
+      SERVERLESS_ACCESS_KEY: ${{ secrets.SERVERLESS_ACCESS_KEY }}
+      SERVERLESS_LICENSE_KEY: ${{ secrets.SERVERLESS_LICENSE_KEY }}
     runs-on:
       - ubuntu-latest
     concurrency: test-${{ github.ref }}-${{ matrix.node-version }}
